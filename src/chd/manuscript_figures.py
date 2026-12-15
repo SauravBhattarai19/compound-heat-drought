@@ -3125,8 +3125,8 @@ def _letter(ax, s, inside=True, dx=0.0):
 
 
 def build_paper() -> list[Path]:
-    """Curated figure/table set for manuscript_heat_spei1/ (revised 2026-09-23 after the
-    pre-submission audit; see manuscript_heat_spei1/CHANGES.md).
+    """Curated figure/table set for the paper (revised 2026-09-23 after the
+    pre-submission audit).
     Main: overview (Fig 1), aridity class (Fig 2), change points (Fig 3), dryland-patch
     summary (Fig 4), agriculture (Fig 5). SI: regional compound/heat/drought ring figures,
     regional pre/post-change-point boxplots, dryland-patch montage, detrended ENSO

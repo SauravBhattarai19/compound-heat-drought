@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Nature-style figure suite for manuscript_heat_spei1 (see src/chd/nature_figures.py).
+"""Nature-style figure suite for the paper (see src/chd/nature_figures.py).
 
     python scripts/12_nature_figures.py --cache          # (re)build the data cache (slow disk read)
     python scripts/12_nature_figures.py                  # draw every figure from the cache

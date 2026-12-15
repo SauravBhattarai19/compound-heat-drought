@@ -1,4 +1,4 @@
-"""Nature-style figure suite for manuscript_heat_spei1 (single locked definition:
+"""Nature-style figure suite for the paper (single locked definition:
 HW baseline 1961-1990, SPEI-1, SPEI calibration 1950-2025, non-Antarctic land).
 
 Two stages, so styling can be iterated without touching the slow data disk:

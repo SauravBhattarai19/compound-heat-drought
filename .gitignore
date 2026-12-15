@@ -5,6 +5,7 @@ __pycache__/
 data/
 era5/
 data_aux/
+analysis_data/
 .tasmax_cache/
 figures/
 analysis/sampling_validation/pts/

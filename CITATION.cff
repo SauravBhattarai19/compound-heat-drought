@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "If you use this code, please cite the paper and this software."
-title: "compound-heat-drought: code for a 76-year global record of compound heatwave-drought hazards"
+title: "compound-heat-drought: code for a global record of compound heatwave and drought months, 1950-2025"
 authors:
   - family-names: Bhattarai
     given-names: Saurav
@@ -12,7 +12,7 @@ authors:
     given-names: Rocky
     affiliation: "Jackson State University"
 license: MIT
-version: 1.0.0
+version: 1.1.0
 doi: 10.5281/zenodo.23352920
 repository-code: "https://github.com/SauravBhattarai19/compound-heat-drought"
-date-released: 2026-10-13
+date-released: 2026-12-14

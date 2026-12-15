@@ -14,4 +14,4 @@ run "L5 compound flags"          scripts/05_compound.py
 run "L6 trends"                  scripts/06_trends.py
 run "Tables + aux layers"        scripts/11_manuscript_figures.py
 run "Figure cache"               scripts/12_nature_figures.py --cache
-echo "=== [$(date)] PIPELINE COMPLETE ==="
+echo "=== [$(date)] PIPELINE COMPLETE (next: analysis/README.md, then scripts/14_paper_figures.py) ==="
