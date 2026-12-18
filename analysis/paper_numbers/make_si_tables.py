@@ -73,11 +73,12 @@ T["tab:full"] = rf"""\begin{{revblock}}
 \setlength{{\tabcolsep}}{{2.2pt}}
 \begin{{longtable}}{{llccccccccc}}
 \caption{{\textbf{{Compound, heatwave, and drought months for all 44 non-Antarctic AR6 land regions.}}\revtag{{R1.6, R3.6}}
-Sorted by the change in compound months. Early (1950--1979) and late (1996--2025) means, their change, its 95\% confidence
-interval, and $p$ in event-months\,yr$^{{-1}}$; least-squares trend over 1979--2025 in event-months\,decade$^{{-1}}$;
-heatwave and drought change in months\,yr$^{{-1}}$ (all tests corrected for lag-1 autocorrelation; main-text Methods); data sets: number of the five precipitation and evaporative-demand data sets (ERA5, CRU-P,
-CRU-full, GPCC-P, ERA5-pev; 1951--1980 versus 1991--2020) in which the compound change is a significant increase.
-$^{{\dagger}}$: $p\ge0.05$. Methods: main text.}}
+Sorted by the change in compound months. Early (1950--1979) and late (1996--2025) means and their change, with its 95\%
+confidence interval and $p$, are in event-months\,yr$^{{-1}}$. The least-squares trend over 1979--2025 is in
+event-months\,decade$^{{-1}}$, and the heatwave and drought changes are in months\,yr$^{{-1}}$. All tests are corrected for
+lag-1 autocorrelation (main-text Methods). Data sets: number of the five precipitation and evaporative-demand data sets of Supplementary
+Table~\ref{{tab:robust}} with a significant compound increase.
+$^{{\dagger}}$: $p\ge0.05$.}}
 \label{{tab:full}}\\
 \toprule
 {hdr}
@@ -113,10 +114,10 @@ T["tab:patches"] = r"""\begin{revblock}
 \centering
 \footnotesize
 \caption{\textbf{Compound months in the 15 named-desert dryland patches.}\revtag{R1.6, R3.6} All 15 patches (main-text
-Fig.~\ref{M-fig:drylandpatches}), sorted by the change. Early (1950--1979) and late (1996--2025) means, their change,
-95\% confidence interval, and $p$ in event-months\,yr$^{-1}$; least-squares trend over 1979--2025 in
-event-months\,decade$^{-1}$; data sets: number of the five data sets of Supplementary
-Table~\ref{tab:robust} in which the change is a significant increase; host: AR6 region holding most of the patch,
+Fig.~\ref{M-fig:drylandpatches}), sorted by the change. Early (1950--1979) and late (1996--2025) means and their change,
+with its 95\% confidence interval and $p$, are in event-months\,yr$^{-1}$. The least-squares trend over 1979--2025 is in
+event-months\,decade$^{-1}$. Data sets: number of the five data sets of Supplementary
+Table~\ref{tab:robust} in which the change is a significant increase. Host: AR6 region holding most of the patch,
 with its change. $^{\dagger}$: $p\ge0.05$.}
 \label{tab:patches}
 \resizebox{\textwidth}{!}{%
@@ -151,7 +152,7 @@ T["tab:aridityrobust"] = r"""\begin{revblock}
 \centering
 \footnotesize
 \caption{\textbf{Aridity-class changes under alternative dryland classifications.}\revtag{R1.6} The main-text Aridity Index
-(AI~$=P/PET$) uses the same ERA5 fields and years as SPEI; the 1950--1979 and 1961--1990 AIs precede most of the change,
+(AI~$=P/PET$) uses the same ERA5 fields and years as SPEI. The 1950--1979 and 1961--1990 AIs precede most of the change,
 and the K\"oppen--Geiger classes\cite{Beck2018} use none of the ERA5 inputs. Land share in \% of non-Antarctic land
 (area-weighted). Change: 1996--2025 minus 1950--1979 mean (95\% confidence interval) and relative change; trend:
 least squares, 1979--2025, months\,decade$^{-1}$. Every compound and heatwave change and trend is significant
@@ -213,12 +214,12 @@ def _st(k):
     return len(g), 100 * (g.ch_st > 0).mean(), 100 * ((g.ch_st > 0) == (g.ch_e5 > 0)).mean(), g.ch_st.mean(), g.ch_e5.mean(), g.ch_be.mean()
 N_NUS, P_NUS, S_NUS, *_ = _st("nonUS"); N_USW, P_USW, *_ = _st("USW"); N_USC, P_USC, _, C_ST, C_E5, C_BE = _st("USC")
 _n = lambda x: f"{x:,}".replace(",", "{,}")
-STATION_TEXT = (f"of the {_n(len(hs_))} long GHCN-Daily stations, {P_NUS:.0f}\\% of the {_n(N_NUS)} outside the United States show more "
-                f"heatwave months in 1994--2023 than in 1961--1990 ({S_NUS:.0f}\\% with the same sign as ERA5); in the United States, "
-                f"whose GHCN-Daily records include the unhomogenised Cooperative Observer network with documented changes of "
-                f"observation time and instruments\\cite{{Menne2009}}, {P_USW:.0f}\\% of the {N_USW} first-order and {P_USC:.0f}\\% of the "
-                f"{_n(N_USC)} cooperative stations do, and at the cooperative stations the mean change ({C_ST:.2f} months\\,yr$^{{-1}}$) is "
-                f"a third of that in ERA5 ({C_E5:.2f}) and in the homogenised Berkeley Earth record at the same locations ({C_BE:.2f})")
+STATION_TEXT = (f"Of the {_n(len(hs_))} long GHCN-Daily stations, {_n(N_NUS)} lie outside the United States. Of these, {P_NUS:.0f}\\% show "
+                f"more heatwave months in 1994--2023 than in 1961--1990, and {S_NUS:.0f}\\% have the same sign as ERA5. In the United "
+                f"States, GHCN-Daily includes the unhomogenised Cooperative Observer network, with documented changes of "
+                f"observation time and instruments\\cite{{Menne2009}}. There, {P_USW:.0f}\\% of the {N_USW} first-order and {P_USC:.0f}\\% of the "
+                f"{_n(N_USC)} cooperative stations show more heatwave months. At the cooperative stations the mean change "
+                f"({C_ST:.2f} months\\,yr$^{{-1}}$) is a third of that in ERA5 ({C_E5:.2f}) and in Berkeley Earth at the same locations ({C_BE:.2f})")
 assert abs(C_ST / C_E5 - 1 / 3) < 0.05 and abs(C_ST / C_BE - 1 / 3) < 0.05
 T["tab:robust"] = r"""\begin{revblock}
 \begin{table}[htbp]
@@ -226,13 +227,14 @@ T["tab:robust"] = r"""\begin{revblock}
 \footnotesize
 \caption{\textbf{The compound record with alternative precipitation, evaporative-demand, and temperature data on a common
 window.}\revtag{R1.3b, R2.2, E.1} Each record keeps the definition of the main text (SPEI-1 refitted for each data set;
-Methods). Relative change of the mean annual number of compound months between 1951--1980 and 1991--2020 (every change
-is significant, $p<0.001$), ratio of the hyper-arid to the humid-land change, and least-squares trend over 1979--2020 of
-compound and drought months (event-months\,decade$^{-1}$). 0.25$^\circ$
+Methods). Columns give the relative change of the mean annual number of compound months between 1951--1980 and
+1991--2020 (every change is significant, $p<0.001$). They also give the ratio of the hyper-arid to the humid-land change
+and the 1979--2020 least-squares trend of compound and drought months (event-months\,decade$^{-1}$). 0.25$^\circ$
 records share 247{,}296 land cells; 1$^\circ$ records share the 14{,}407 Berkeley Earth cells (93\% of land). Over
-1983--2020 on $60^\circ$S--$60^\circ$N (186{,}314 cells), the land compound change between 1983--2001 and 2002--2020 (and the
-1983--2020 trend) is: """ + w2line + r""". Heat checks: the land-mean annual heatwave-month series of ERA5 and Berkeley Earth
-correlate at $r=0.99$ (1951--2023); """ + STATION_TEXT + r"""; over Africa, the 1979--2023
+1983--2020 on $60^\circ$S--$60^\circ$N (186{,}314 cells), the land compound change is taken between 1983--2001 and
+2002--2020. This change (and the 1983--2020 trend) is: """ + w2line + r""". CHIRPS-P uses CHIRPS $P$ with ERA5 $PET$.
+Heat checks: the land-mean annual heatwave-month series of ERA5 and Berkeley Earth correlate at $r=0.99$ (1951--2023).
+""" + STATION_TEXT + r""". Over Africa, the 1979--2023
 heatwave-month trend is """ + f"{cpc.loc['Africa (kept cells)', 'ERA5_tr']:.2f}" + r""" (ERA5), """ + f"{cpc.loc['Africa (kept cells)', 'Berkeley_tr']:.2f}" + r""" (Berkeley Earth), and
 """ + f"{cpc.loc['Africa (kept cells)', 'CPC_tr']:.2f}" + r""" months\,decade$^{-1}$ (CPC gauge analysis; Supplementary Table~\ref{tab:africa}).}
 \label{tab:robust}
@@ -284,14 +286,15 @@ T["tab:shape"] = r"""\begin{revblock}
 \begin{table}[htbp]
 \centering
 \footnotesize
-\caption{\textbf{Shape of the land-mean compound record and tests for a change of rate.}\revtag{R1.4a--e, R1.6} For each record:
-the best-fitting of six shapes of the annual land-mean series by the Bayesian information criterion (straight line,
-quadratic, cubic, continuous hinge with one change of slope, step, and step plus trend, each with first-order autoregressive
-errors; the straight line has a weight below 0.01 in every record); least-squares trend before 1979 and from 1979 to the end
-of the record (event-months\,decade$^{-1}$; every post-1979 trend has $p<0.001$); and the $p$-value of the sup-$F$ test for a
-change of slope within 1979--2020 and within 1983--2020, against a simulated null with the series' own autocorrelation.
-Records that use ERA5 evaporative demand are best fitted by a smooth curvature with a slight pre-1979 decline; records with
-station-based evaporative demand (CRU) show no trend before the late 1970s and a rise since. A change of rate after 1979 is
+\caption{\textbf{Shape of the land-mean compound record and tests for a change of rate.}\revtag{R1.4a--e, R1.6} Columns give,
+for each record, the best-fitting of six shapes of the annual land-mean series by the Bayesian information criterion.
+The shapes are a straight line, quadratic, cubic, continuous hinge with one change of slope, step, and step plus trend, each
+with first-order autoregressive errors. The straight line has a weight below 0.01 in every record. Columns also give the
+least-squares trend before 1979 and from 1979 to the end of the record (event-months\,decade$^{-1}$; every post-1979 trend has
+$p<0.001$). The last columns give the $p$-value of the sup-$F$ test for a change of slope within 1979--2020 and within
+1983--2020. The test uses a simulated null with the series' own autocorrelation. Records that use ERA5 evaporative demand are
+best fitted by a smooth curvature with a slight pre-1979 decline. Records with station-based evaporative demand (CRU) show
+no trend before the late 1970s and a rise since. A change of rate after 1979 is
 significant only in the two ERA5 records over 1979--2020, and in no record over 1983--2020. $^{\dagger}$: $p\ge0.05$.}
 \label{tab:shape}
 \resizebox{\textwidth}{!}{%
@@ -337,12 +340,12 @@ T["tab:africa"] = r"""\begin{revblock}
 \footnotesize
 \caption{\textbf{Africa: the compound record with every precipitation data set, heatwave months against gauge-based
 temperature, and station support.}\revtag{R1.3b, R1.6} \textbf{a}, Least-squares trend over 1983--2020 of compound and drought
-months on the 46{,}232 cells covered by TAMSAT, with each precipitation data set (ERA5 $PET$ except CRU-full, which uses
-CRU~TS $PET$); $^{\dagger}$: $p\ge0.05$. \textbf{b}, Heatwave-month trend over 1979--2023 (months\,decade$^{-1}$) from
-ERA5, Berkeley Earth, and the CPC gauge-based analysis on common $1^\circ$ cells and days, each with its own 1981--2010
-$T_{90}$, and the correlation of ERA5 with CPC. \textbf{c}, Share of months with at least one contributing station
+months on the 46{,}232 cells covered by TAMSAT, with each precipitation data set. All use ERA5 $PET$ except CRU-full, which
+uses CRU~TS $PET$; $^{\dagger}$: $p\ge0.05$. \textbf{b}, Heatwave-month trend over 1979--2023 (months\,decade$^{-1}$) from
+ERA5, Berkeley Earth, and the CPC gauge-based analysis on common $1^\circ$ cells and days. Each uses its own 1981--2010
+$T_{90}$; the last column gives the correlation of ERA5 with CPC. \textbf{c}, Share of months with at least one contributing station
 (CRU~TS, $0.5^\circ$ cell) or gauge (GPCC, $1^\circ$ block) in the 1980s and 2010s. In the drylands the increase holds in
-every data set; in humid Central and East Africa, ERA5's heat and drought trends exceed the station-based estimates, whose
+every data set. In humid Central and East Africa, ERA5's heat and drought trends exceed the station-based estimates, whose
 station support and variability decline after 2000.}
 \label{tab:africa}
 \textbf{a}\quad\begin{tabular}{lcccccc}
@@ -401,11 +404,11 @@ T["tab:attribution"] = r"""\begin{revblock}
 \centering
 \footnotesize
 \caption{\textbf{Parts of the change in drought and compound months carried by the change in evaporative demand, in
-precipitation, and in heatwave months.}\revtag{R2.1, R3.3} SPEI-1 recomputed with the long-term (cubic) change of $PET$, of
-$P$, or of both removed per cell and calendar month, keeping their year-to-year variability, through the fitted
-distribution of the actual water balance (Methods). Each cell gives the change in months\,yr$^{-1}$ (1950--1979 to
-1996--2025; GPCC to 1991--2020; CHIRPS 1981--2002 to 2004--2025) and the share of it removed with each component's change;
-for compound months the heat share is the change that remains with both components detrended. The joint remainder is at
+precipitation, and in heatwave months.}\revtag{R2.1, R3.3} SPEI-1 is recomputed with the long-term (cubic) change of $PET$,
+of $P$, or of both removed per cell and calendar month (Methods). Year-to-year variability is kept, and the fitted
+distribution of the actual water balance is reused. Each cell gives the change in months\,yr$^{-1}$ and the share of it
+removed with each component's change. Changes are from 1950--1979 to 1996--2025 (GPCC to 1991--2020; CHIRPS from 1981--2002
+to 2004--2025). For compound months the heat share is the change that remains with both components detrended. The joint remainder is at
 most 9\% of the change (17\% with ERA5 potential evaporation in hyper-arid land). In hyper-arid land precipitation is
 near zero, so its share there is small by construction; the shares are statistical contributions, not a causal
 partition. In CRU-P, GPCC-P, and CHIRPS-P, $PET$ is ERA5's; CRU-full and ERA5-pev change $PET$.}
@@ -454,14 +457,14 @@ T["tab:et0drivers"] = r"""\begin{revblock}
 \centering
 \footnotesize
 \caption{\textbf{What changed evaporative demand, and how ERA5's humidity trends compare with homogenised stations.}\revtag{R3.3, R3.4, R2.8}
-\textbf{a}, Mean annual FAO-56 $ET_0$ (mm\,yr$^{-1}$, 1950--2025), its least-squares trend over 1979--2025
-(mm\,yr$^{-1}$\,decade$^{-1}$; every trend has $p<0.001$), and the contribution of each
-input group, from $ET_0$ recomputed with that group's low-frequency change removed (Methods; $0.5^\circ$ land subsample).
-Temperature acts through the saturation deficit, the slope of the saturation curve, and outgoing longwave radiation;
-downward longwave radiation rises with a warmer and moister atmosphere. \textbf{b}, Vapour-pressure trend over 1979--2024
-(hPa\,decade$^{-1}$) from HadISDH.land, ERA5, and CRU~TS on identical $5^\circ$ boxes and months, the ERA5 minus HadISDH
-trend and its $p$, and the compound change (1950--1979 to 1996--2025, event-months\,yr$^{-1}$) from ERA5 and with ERA5's
-humidity change rescaled to the station-observed rate (Methods).}
+\textbf{a}, Mean annual FAO-56 $ET_0$ (mm\,yr$^{-1}$, 1950--2025) and its least-squares trend over 1979--2025
+(mm\,yr$^{-1}$\,decade$^{-1}$; every trend has $p<0.001$). Contribution of each input group: from $ET_0$ recomputed with that
+group's low-frequency change removed (Methods; $0.5^\circ$ land subsample). Temperature acts through the saturation deficit,
+the slope of the saturation curve, and outgoing longwave radiation. Downward longwave radiation rises with a warmer and
+moister atmosphere. \textbf{b}, Vapour-pressure trend over 1979--2024 (hPa\,decade$^{-1}$) from HadISDH.land, ERA5, and
+CRU~TS on identical $5^\circ$ boxes and months. Also given are the ERA5 minus HadISDH trend and its $p$. Compound change
+(1950--1979 to 1996--2025, event-months\,yr$^{-1}$): from ERA5 and with ERA5's humidity change rescaled to the
+station-observed rate (Methods).}
 \label{tab:et0drivers}
 \textbf{a}\\[2pt]
 \begin{tabular}{lccccccc}
@@ -511,14 +514,14 @@ T["tab:modes"] = r"""\begin{revblock}
 \caption{\textbf{Association of compound months with six modes of climate variability.}\revtag{R2.3, R2.7, R2.9, R3.5} Every index and
 compound series is the anomaly from its centred 21-year running mean (Methods). Footprint: share of land (\%) with a
 significant per-pixel correlation between the seasonal index and same-season compound anomalies (false-discovery rate
-10\%; by chance about 1\% of land would be expected at most). $r$: correlation of the index with land,
+10\%). By chance, at most about 1\% of land would be expected. $r$: correlation of the index with land,
 dryland, and humid-land anomalies in the season shown ($p$ from effective sample sizes; $^{\dagger}$: $p\ge0.05$). Trend leakage: change in the
-1979--2022 land-mean trend (event-months\,decade$^{-1}$) attributed to each mode by a joint regression of the anomalies on
-the five indices available from 1951 (SAM from 1979, excluded); together they lower the trend from """ + f"{L.trend79_raw:.2f} to {L.trend79_modes_removed:.2f}" + r""",
-mostly through the AMO, whose index retains part of the forced warming, so this bounds their role from above. The
-September--November ENSO index of the preceding year correlates with land compound anomalies in the following
-December--February at $r=""" + f"{lead.loc['DJF', 'r']:.2f}" + r"""$ and March--May at $r=""" + f"{lead.loc['MAM', 'r']:.2f}" + r"""$; because the anomalies are
-taken from a centred running mean this is an association, not forecast skill. SAM is available from 1979 and AMO to 2022.}
+1979--2022 land-mean trend (event-months\,decade$^{-1}$) attributed to each mode. It comes from a joint regression of the
+anomalies on the five indices available from 1951 (SAM, from 1979, is excluded). Together they lower the trend from """ + f"{L.trend79_raw:.2f} to {L.trend79_modes_removed:.2f}" + r""",
+mostly through the AMO. Because the AMO index retains part of the forced warming, this bounds their role from above. The
+preceding September--November ENSO index correlates with land compound anomalies at $r=""" + f"{lead.loc['DJF', 'r']:.2f}" + r"""$ in
+December--February and $r=""" + f"{lead.loc['MAM', 'r']:.2f}" + r"""$ in March--May. Because the anomalies are taken from a centred
+running mean, this is an association, not forecast skill. SAM is available from 1979 and AMO to 2022.}
 \label{tab:modes}
 \begin{tabular}{lccccccccccc}
 \toprule
@@ -560,11 +563,12 @@ T["tab:exposure"] = r"""\begin{revblock}
 \begin{table}[htbp]
 \centering
 \footnotesize
-\caption{\textbf{Exposure of people to compound months, 1950--1979 to 1996--2025.}\revtag{R1.1, R3.1, R3.2} Population share
-(1996--2025 mean, HYDE~3.5), share of the global rise in total exposure (person-months\,yr$^{-1}$), population growth
-factor, change in the per-person (population-weighted) compound frequency, change in the hazard at fixed 1950--1979
-population, and the split of the rise in total exposure into hazard, population, and interaction terms (\%) and into the
-symmetric two-term hazard / population parts (\%), with the symmetric hazard share between 1981--1995 and 2011--2025 ($60^\circ$S--$60^\circ$N).
+\caption{\textbf{Exposure of people to compound months, 1950--1979 to 1996--2025.}\revtag{R1.1, R3.1, R3.2} Columns give the
+population share (1996--2025 mean, HYDE~3.5) and the share of the global rise in total exposure (person-months\,yr$^{-1}$).
+They also give the population growth factor and the change in per-person (population-weighted) compound frequency.
+Hazard change: change in compound frequency at fixed 1950--1979 population. The rise in total exposure is split into
+hazard, population, and interaction terms (\%) and into symmetric hazard and population parts (\%). The last column gives
+the symmetric hazard share between 1981--1995 and 2011--2025 ($60^\circ$S--$60^\circ$N).
 Africa: the eight African AR6 regions (Mediterranean North Africa is in MED). Per-person change on land with other
 population layers: """ + lay + f"; ISIMIP3a {isi:+.0f}\\%" + r""". With each hazard data set (1951--1980 to 1991--2020): """ + haz + r""".
 These are exposure measures; vulnerability and impacts are not assessed.}
@@ -598,9 +602,9 @@ T["tab:sampling"] = r"""\begin{revblock}
 \centering
 \footnotesize
 \caption{\textbf{Changes from 6-hourly and hourly sampling.}\revtag{R1.6} Change between the 1950--1979 and 1996--2025 means
-(months\,yr$^{-1}$) from the four synoptic hours used in this study (4~h) and from all 24 hourly values (24~h) at 120 land
-cells, 24 per aridity class (Supplementary Note~2), for the cosine-weighted mean annual series of the cells in each class;
-every change is significant ($p<0.05$) under both samplings. Agreement: share of months classified identically as
+(months\,yr$^{-1}$) from the four synoptic hours used in this study (4~h) and from all 24 hourly values (24~h). The changes
+are for the cosine-weighted mean annual series of 120 land cells, 24 per aridity class (Supplementary Note~2). Every change
+is significant ($p<0.05$) under both samplings. Agreement: share of months classified identically as
 compound or not (\%). $\Delta T_{\max}$: mean amount by which the four-sample $T_{\max}$ falls below the hourly maximum
 ($^\circ$C).}
 \label{tab:sampling}

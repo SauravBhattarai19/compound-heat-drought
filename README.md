@@ -7,10 +7,10 @@ Code for the paper
 
 | | |
 |---|---|
-| **Code**: this repository, release **v1.1.0** | Zenodo, doi:[10.5281/zenodo.23352920](https://doi.org/10.5281/zenodo.23352920) |
+| **Code**: this repository, release **v1.1.1** | Zenodo, doi:[10.5281/zenodo.23352920](https://doi.org/10.5281/zenodo.23352920) |
 | **Data**: derived fields and every result table | Zenodo, doi:[10.5281/zenodo.23350013](https://doi.org/10.5281/zenodo.23350013) |
 
-Both Zenodo records become public when the paper is published. Release v1.1.0 is the code of the revised paper.
+Both Zenodo records become public when the paper is published. Release v1.1.1 is the code of the revised paper (v1.1.0 differs only in the wording of the Supplementary table captions).
 Release [v1.0.0](https://github.com/SauravBhattarai19/compound-heat-drought/tree/v1.0.0) is the code of the
 version first submitted.
 
