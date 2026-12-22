@@ -45,12 +45,15 @@ reads. The data paths are those created by unzipping `paper_results.zip` from th
 | Table 3 | The 15 desert patches | `make_si_tables.py` | `S1`, `S2`, `cache/patches.json`, `desert_vs_host.csv` | `paper_tables.py`; `text_checks.py` |
 | Table 5 | Aridity classes under alternative dryland classifications | `make_si_tables.py` | `analysis_data/text_checks/aridity_robust.csv` | `analysis/text_checks/text_checks.py` |
 | Table 6 | Shape of the record and tests for a change of rate | `make_si_tables.py` | `analysis/record_shape/7_shape_models.csv` (in this repository), `analysis_data/same_window/{accel_W1_1951_2020,accel_W2_1983_2020,obs1deg_W1_accel}.csv` | `analysis/record_shape/shape_models.py`; `analysis/same_window/` |
-| Table 7 | The record with alternative precipitation, evaporative-demand and temperature data | `make_si_tables.py` | `analysis_data/same_window/{table_W1_1951_2020,table_W2_1983_2020,obs1deg_W1_table}.csv` | `analysis/same_window/run_common.py`, `obs1deg_common.py` |
-| Table 8 | Africa: every precipitation data set, gauge-based temperature, station support | `make_si_tables.py` | `table_W2_1983_2020.csv`, `analysis_data/africa/cpc_heat_check.csv`, `analysis_data/stations/heat_stations.csv`, `analysis_data/gauge_support/support_by_region.csv` | `analysis/{same_window,africa,stations,gauge_support}/` |
-| Table 9 | Parts of the change carried by evaporative demand, precipitation and heatwave months | `make_si_tables.py` | `detrended_cf_cubic.csv` | `analysis/precip_vs_demand/detrended_counterfactual.py` |
-| Table 10 | Drivers of evaporative demand; ERA5 humidity against stations | `make_si_tables.py` | `analysis_data/et0_drivers/et0_driver_trends.csv`, `analysis_data/south_asia/hadisdh_{compare_units,scaled_units}.csv` | `analysis/et0_drivers/`; `analysis/south_asia/` |
-| Table 11 | Six modes of climate variability | `make_si_tables.py` | `analysis_data/modes/*.csv` | `analysis/climate_modes/modes.py` |
-| Table 12 | Exposure of people | `make_si_tables.py` | `analysis_data/exposure/{decomposition_by_unit,exposure_summary,isimip_vs_hyde}.csv`, `S2_units_across_W1.csv` | `analysis/exposure/` |
+| Table 7 | The record with alternative precipitation, evaporative-demand and temperature data; GHCN-Daily stations (caption) | `make_si_tables.py` | `analysis_data/same_window/{table_W1_1951_2020,table_W2_1983_2020,obs1deg_W1_table}.csv`, `analysis_data/africa/cpc_heat_check.csv`, `analysis_data/stations/heat_stations.csv` | `analysis/same_window/run_common.py`, `obs1deg_common.py`; `analysis/africa/`; `analysis/stations/` |
+| Table 8 | Africa: compound and drought months with every precipitation data set | `make_si_tables.py` | `table_W2_1983_2020.csv` | `analysis/same_window/` |
+| Table 9 | Africa: heatwave months against gauge-based temperature | `make_si_tables.py` | `analysis_data/africa/cpc_heat_check.csv` | `analysis/africa/` |
+| Table 10 | Station support of the gauge-based precipitation analyses over Africa | `make_si_tables.py` | `analysis_data/gauge_support/support_by_region.csv` | `analysis/gauge_support/` |
+| Table 11 | Parts of the change carried by evaporative demand, precipitation and heatwave months | `make_si_tables.py` | `detrended_cf_cubic.csv` | `analysis/precip_vs_demand/detrended_counterfactual.py` |
+| Table 12 | What changed evaporative demand | `make_si_tables.py` | `analysis_data/et0_drivers/et0_driver_trends.csv` | `analysis/et0_drivers/` |
+| Table 13 | ERA5's humidity trends against homogenised stations | `make_si_tables.py` | `analysis_data/south_asia/hadisdh_{compare_units,scaled_units}.csv` | `analysis/south_asia/` |
+| Table 14 | Six modes of climate variability | `make_si_tables.py` | `analysis_data/modes/*.csv` | `analysis/climate_modes/modes.py` |
+| Table 15 | Exposure of people | `make_si_tables.py` | `analysis_data/exposure/{decomposition_by_unit,exposure_summary,isimip_vs_hyde}.csv`, `S2_units_across_W1.csv` | `analysis/exposure/` |
 
 ## Numbers quoted in the Methods
 

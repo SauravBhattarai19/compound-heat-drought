@@ -236,7 +236,7 @@ records share 247{,}296 land cells; 1$^\circ$ records share the 14{,}407 Berkele
 Heat checks: the land-mean annual heatwave-month series of ERA5 and Berkeley Earth correlate at $r=0.99$ (1951--2023).
 """ + STATION_TEXT + r""". Over Africa, the 1979--2023
 heatwave-month trend is """ + f"{cpc.loc['Africa (kept cells)', 'ERA5_tr']:.2f}" + r""" (ERA5), """ + f"{cpc.loc['Africa (kept cells)', 'Berkeley_tr']:.2f}" + r""" (Berkeley Earth), and
-""" + f"{cpc.loc['Africa (kept cells)', 'CPC_tr']:.2f}" + r""" months\,decade$^{-1}$ (CPC gauge analysis; Supplementary Table~\ref{tab:africa}).}
+""" + f"{cpc.loc['Africa (kept cells)', 'CPC_tr']:.2f}" + r""" months\,decade$^{-1}$ (CPC gauge analysis; Supplementary Table~\ref{tab:africaheat}).}
 \label{tab:robust}
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{lccccccc}
@@ -334,37 +334,53 @@ for g in ["land", "hyper-arid", "SAH", "WAF", "CAF", "NEAF", "SEAF", "WSAF"]:
     if g in sup.index:
         q = sup.loc[g]
         sup_rows.append(f"{g if g not in ('land', 'hyper-arid') else g.capitalize()} & {q.CRU_1980s:.2f} & {q.CRU_2010s:.2f} & {q.GPCC_1980s:.2f} & {q.GPCC_2010s:.2f} \\\\")
+# Technical check 2026-12-21: no multi-part tables. The former parts a, b and c are three tables (africa, africaheat,
+# africastations), kept in one AUTO block.
 T["tab:africa"] = r"""\begin{revblock}
 \begin{table}[htbp]
 \centering
 \footnotesize
-\caption{\textbf{Africa: the compound record with every precipitation data set, heatwave months against gauge-based
-temperature, and station support.}\revtag{R1.3b, R1.6} \textbf{a}, Least-squares trend over 1983--2020 of compound and drought
-months on the 46{,}232 cells covered by TAMSAT, with each precipitation data set. All use ERA5 $PET$ except CRU-full, which
-uses CRU~TS $PET$; $^{\dagger}$: $p\ge0.05$. \textbf{b}, Heatwave-month trend over 1979--2023 (months\,decade$^{-1}$) from
-ERA5, Berkeley Earth, and the CPC gauge-based analysis on common $1^\circ$ cells and days. Each uses its own 1981--2010
-$T_{90}$; the last column gives the correlation of ERA5 with CPC. \textbf{c}, Share of months with at least one contributing station
-(CRU~TS, $0.5^\circ$ cell) or gauge (GPCC, $1^\circ$ block) in the 1980s and 2010s. In the drylands the increase holds in
-every data set. In humid Central and East Africa, ERA5's heat and drought trends exceed the station-based estimates, whose
-station support and variability decline after 2000.}
+\caption{\textbf{Africa: compound and drought months with every precipitation data set.}\revtag{R1.3b, R1.6} Least-squares
+trend over 1983--2020 of compound and drought months on the 46{,}232 cells covered by TAMSAT, with each precipitation data
+set. All use ERA5 $PET$ except CRU-full, which uses CRU~TS $PET$; $^{\dagger}$: $p\ge0.05$. In the drylands the increase
+holds in every data set. In humid Central and East Africa, ERA5's heat and drought trends exceed the station-based estimates
+(this table and Supplementary Table~\ref{tab:africaheat}), whose station support and variability decline after 2000 (Supplementary
+Table~\ref{tab:africastations}).}
 \label{tab:africa}
-\textbf{a}\quad\begin{tabular}{lcccccc}
+\begin{tabular}{lcccccc}
 \toprule
 Unit & ERA5 & CHIRPS & TAMSAT & GPCC & CRU-P & CRU-full \\
 \midrule
 """ + "\n".join(rows) + r"""
 \bottomrule
 \end{tabular}
+\end{table}
 
-\vspace{6pt}
-\textbf{b}\quad\begin{tabular}{lcccc}
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{\textbf{Africa: heatwave months against gauge-based temperature.}\revtag{R1.3b, R1.6} Heatwave-month trend over
+1979--2023 (months\,decade$^{-1}$) from ERA5, Berkeley Earth, and the CPC gauge-based analysis on common $1^\circ$ cells and
+days. Each uses its own 1981--2010 $T_{90}$; the last column gives the correlation of ERA5 with CPC. Region abbreviations as
+in Supplementary Table~\ref{tab:full}; $^{\dagger}$: $p\ge0.05$.}
+\label{tab:africaheat}
+\begin{tabular}{lcccc}
 \toprule
 Unit & ERA5 & Berkeley & CPC & $r$(ERA5, CPC) \\
 \midrule
 """ + "\n".join(heat_rows) + r"""
 \bottomrule
-\end{tabular}\quad
-\textbf{c}\quad\begin{tabular}{lcccc}
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{\textbf{Station support of the gauge-based precipitation analyses over Africa.}\revtag{R1.3b, R1.6} Share of months
+with at least one contributing station (CRU~TS, $0.5^\circ$ cell) or gauge (GPCC, $1^\circ$ block) in the 1980s and 2010s,
+for all land, hyper-arid land, and the African AR6 regions (abbreviations as in Supplementary Table~\ref{tab:full}).}
+\label{tab:africastations}
+\begin{tabular}{lcccc}
 \toprule
  & \multicolumn{2}{c}{CRU~TS} & \multicolumn{2}{c}{GPCC} \\
 Unit & 1980s & 2010s & 1980s & 2010s \\
@@ -456,17 +472,13 @@ T["tab:et0drivers"] = r"""\begin{revblock}
 \begin{table}[htbp]
 \centering
 \footnotesize
-\caption{\textbf{What changed evaporative demand, and how ERA5's humidity trends compare with homogenised stations.}\revtag{R3.3, R3.4, R2.8}
-\textbf{a}, Mean annual FAO-56 $ET_0$ (mm\,yr$^{-1}$, 1950--2025) and its least-squares trend over 1979--2025
-(mm\,yr$^{-1}$\,decade$^{-1}$; every trend has $p<0.001$). Contribution of each input group: from $ET_0$ recomputed with that
-group's low-frequency change removed (Methods; $0.5^\circ$ land subsample). Temperature acts through the saturation deficit,
-the slope of the saturation curve, and outgoing longwave radiation. Downward longwave radiation rises with a warmer and
-moister atmosphere. \textbf{b}, Vapour-pressure trend over 1979--2024 (hPa\,decade$^{-1}$) from HadISDH.land, ERA5, and
-CRU~TS on identical $5^\circ$ boxes and months. Also given are the ERA5 minus HadISDH trend and its $p$. Compound change
-(1950--1979 to 1996--2025, event-months\,yr$^{-1}$): from ERA5 and with ERA5's humidity change rescaled to the
-station-observed rate (Methods).}
+\caption{\textbf{What changed evaporative demand.}\revtag{R3.3, R3.4, R2.8} Mean annual FAO-56 $ET_0$ (mm\,yr$^{-1}$,
+1950--2025) and its least-squares trend over 1979--2025 (mm\,yr$^{-1}$\,decade$^{-1}$; every trend has $p<0.001$).
+Contribution of each input group: from $ET_0$ recomputed with that group's low-frequency change removed (Methods;
+$0.5^\circ$ land subsample). Temperature acts through the saturation deficit, the slope of the saturation curve, and
+outgoing longwave radiation. Downward longwave radiation rises with a warmer and moister atmosphere. ERA5's humidity trends
+are compared with homogenised stations in Supplementary Table~\ref{tab:humidity}.}
 \label{tab:et0drivers}
-\textbf{a}\\[2pt]
 \begin{tabular}{lccccccc}
 \toprule
 Unit & $ET_0$ & Trend & Temperature & Downward longwave & Humidity & Shortwave & Wind \\
@@ -474,9 +486,16 @@ Unit & $ET_0$ & Trend & Temperature & Downward longwave & Humidity & Shortwave &
 """ + "\n".join(rows).replace(",", "{,}") + r"""
 \bottomrule
 \end{tabular}
+\end{table}
 
-\vspace{8pt}
-\textbf{b}\\[2pt]
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{\textbf{ERA5's humidity trends compared with homogenised stations.}\revtag{R3.3, R3.4, R2.8} Vapour-pressure trend
+over 1979--2024 (hPa\,decade$^{-1}$) from HadISDH.land, ERA5, and CRU~TS on identical $5^\circ$ boxes and months. Also given
+are the ERA5 minus HadISDH trend and its $p$. Compound change (1950--1979 to 1996--2025, event-months\,yr$^{-1}$): from
+ERA5 and with ERA5's humidity change rescaled to the station-observed rate (Methods).}
+\label{tab:humidity}
 \begin{tabular}{lcccccccc}
 \toprule
  & & \multicolumn{3}{c}{Vapour-pressure trend} & \multicolumn{2}{c}{ERA5 $-$ HadISDH} & \multicolumn{2}{c}{Compound change} \\
