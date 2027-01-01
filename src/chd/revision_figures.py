@@ -400,6 +400,12 @@ def fig5():
         colr = [AI_COLS[_ai_class_of(rs.loc[a, "area_weighted_log_mean_ai"])] for a in abbr]
         from scipy.stats import pearsonr
         rr = {v: pearsonr(reg[v].values, reg["compound"].values)[0] for v in ("heat", "drought")}
+        # Steiger's Z (formula of Meng et al. 1992), as in paper_numbers/results_text_numbers.py; was typed by hand before 2027-01-01
+        rhd = pearsonr(reg["heat"].values, reg["drought"].values)[0]; rm2 = (rr["drought"] ** 2 + rr["heat"] ** 2) / 2
+        ff = min((1 - rhd) / (2 * (1 - rm2)), 1.0); hh = (1 - ff * rm2) / (1 - rm2)
+        Zs = (np.arctanh(rr["drought"]) - np.arctanh(rr["heat"])) * np.sqrt((len(abbr) - 3) / (2 * (1 - rhd) * hh))
+        from scipy.stats import norm as _nd
+        ps_ = 2 * _nd.sf(abs(Zs)); ptz = "p < 0.001" if ps_ < 0.001 else f"p = {ps_:.3f}"
         offs = {"drought": {"SAH": (3, -3), "ARP": (-4, 2), "SAS": (3, -1), "NES": (-4, -3), "MDG": (-4, 1)},
                 "heat": {"SAH": (-4, 0), "ARP": (-4, -3), "SAS": (3, -1), "NES": (3, -1), "MDG": (-4, 1)}}
         for k, (v, letter, x) in enumerate((("drought", "f", 14.0), ("heat", "g", 69.0))):
@@ -419,7 +425,7 @@ def fig5():
                 ax.axvline(0, color=AXIS, lw=0.5, zorder=1)
             else:
                 ax.set_yticklabels([])
-                ax.text(0.97, 0.03, "Steiger Z = 3.24, p = 0.001\n(r$_{drought}$ vs r$_{heat}$)",
+                ax.text(0.97, 0.03, f"Steiger Z = {Zs:.2f}, {ptz}\n" + "(r$_{drought}$ vs r$_{heat}$)",
                         transform=ax.transAxes, fontsize=5.2, ha="right", va="bottom", color=INK2, linespacing=1.15)
             ax.set_ylim(-0.25, 2.2)
             ax.xaxis.set_major_formatter(mpl.ticker.FuncFormatter(_num))
@@ -489,7 +495,7 @@ def fig6():
                   f"Patch compound change, 1996–2025 minus 1950–1979 ({UNIT_C})", ticks=lv)
         cb.ax.xaxis.set_major_formatter(mpl.ticker.FuncFormatter(_num))
         plabel(axa, "a", dx=1, dy=-1)
-        yb, hb = 10.0, H - 14.0
+        yb, hb = 10.0, H - 15.5   # 1.5 mm lower than before, so the "Data sets" heading is not cut off
         axb = _ax(fig, 138.0, yb, 22.0, hb)
         axc = _ax(fig, 163.0, yb, 18.0, hb)
         for i, L in enumerate(order):
@@ -830,50 +836,40 @@ def figS_desert_series():
 
 
 def figS_sampling():
-    """Supplementary Fig. 1 on the revision's metric (2026-12-02): per-cell CHANGE between the 1950-1979 and 1996-2025
-    means from 4 synoptic hours vs all 24 hourly values (text_checks/sampling_change.py), and the 120-cell mean
-    series with the two period means. Replaces the full-record Theil-Sen version of nature_figures.figS_sampling."""
-    sd = ROOT / "analysis/sampling_validation"
-    A = np.load(sd / "validation_annual.npz")
-    pts = pd.read_csv(sd / "points.csv").set_index("pid").loc[A["pid"]]
-    d = pd.read_csv(DR / "text_checks/sampling_change_cells.csv")
-    assert (d.pid.values == A["pid"]).all()
+    """Supplementary Fig. 1 (2027-01-01): the record from all 24 hourly values (this study) against the record from four
+    synoptic hours a day, on every land cell (sampling/sampling_full_grid.py): change between 1950-1979 and
+    1996-2025 in the 44 AR6 regions, and the land-mean compound series with its two period means."""
+    T = pd.read_csv(DR / "text_checks/sampling_full_units.csv"); S = pd.read_csv(DR / "text_checks/sampling_full_series.csv", index_col=0)
+    ai = table("regional_stats").set_index("abbrev")["area_weighted_log_mean_ai"]
+    R = T[T.unit.str.startswith("AR6:")].assign(unit=lambda d: d.unit.str[4:])
+    R = R[R.unit.isin(ai.index)]; assert R.unit.nunique() == 44
     with plt.rc_context(RC):
-        H = 46.0
-        fig = _fig(W2, H)
+        fig = _fig(W2, 46.0)
         for k, v in enumerate(("compound", "heat", "drought")):
             ax = _ax(fig, 12.0 + k * 38.0, 8.0, 30.0, 30.0)
-            x, y = d[f"{v}_change_24h"], d[f"{v}_change_4h"]
+            q = R[R["var"] == v].pivot(index="unit", columns="data", values="change"); x, y = q["24h"], q["6h"]
             lo = min(x.min(), y.min()) - 0.1; hi = max(x.max(), y.max()) + 0.1
             ax.plot([lo, hi], [lo, hi], color=MUTED, lw=0.6, zorder=1)
-            for i, c in enumerate(CLASSES):
-                mm = d.cls == c
-                ax.scatter(x[mm], y[mm], s=6, color=AI_COLS[i], edgecolors="white", linewidths=0.3, zorder=2,
-                           label=AI_LABELS[i])
+            cl = np.digitize(ai.reindex(q.index).values, AI_EDGES[1:-1])
+            for i in range(5):
+                ax.scatter(x[cl == i], y[cl == i], s=8, color=AI_COLS[i], edgecolors="white", linewidths=0.3, zorder=2, label=AI_LABELS[i])
             ax.set_xlim(lo, hi); ax.set_ylim(lo, hi); ax.set_aspect("equal")
-            ax.xaxis.set_major_formatter(mpl.ticker.FuncFormatter(_num))
-            ax.yaxis.set_major_formatter(mpl.ticker.FuncFormatter(_num))
+            ax.xaxis.set_major_formatter(mpl.ticker.FuncFormatter(_num)); ax.yaxis.set_major_formatter(mpl.ticker.FuncFormatter(_num))
             _style_xy(ax, grid_y=True, grid_x=True)
-            ax.text(0.04, 0.96, f"{VAR_NAME[v]}\nr = {np.corrcoef(x, y)[0, 1]:.2f}", transform=ax.transAxes,
-                    va="top", fontsize=5.6, linespacing=1.15)
-            ax.set_xlabel(f"Change, all 24 h ({UNIT_M})", fontsize=5.6)
+            ax.text(0.04, 0.96, f"{VAR_NAME[v]}\nr = {np.corrcoef(x, y)[0, 1]:.2f}", transform=ax.transAxes, va="top", fontsize=5.6, linespacing=1.15)
+            ax.set_xlabel(f"Change, this study ({UNIT_M})", fontsize=5.6)
             if k == 0:
-                ax.set_ylabel(f"Change, 4 synoptic hours\n({UNIT_M})", fontsize=5.6)
+                ax.set_ylabel(f"Change, 4 hours a day\n({UNIT_M})", fontsize=5.6)
                 ax.legend(loc="lower right", fontsize=4.8, handletextpad=0.1, borderaxespad=0.0)
             plabel(ax, "abc"[k], dx=-24 if k == 0 else -12, dy=2)
         ax = _ax(fig, 132.0, 8.0, 48.0, 30.0)
-        w = np.cos(np.deg2rad(pts["lat"].values))
-        for tag, col, lab in (("24h", P_COL, "All 24 hours"), ("6h", PET_COL, "00/06/12/18 UTC (this study)")):
-            s_ = (A[f"compound_{tag}"] * w[:, None]).sum(0) / w.sum()
-            st = RS.period_diff(s_, YEARS, EARLY, LATE)
+        for tag, col, lab in (("24h", P_COL, "All 24 hours (this study)"), ("6h", PET_COL, "00/06/12/18 UTC")):
+            s_ = S[f"compound_{tag}"].values; st = RS.period_diff(s_, YEARS, EARLY, LATE)
             ax.plot(YEARS, s_, color=col, lw=0.8, label=f"{lab} ({_fmt(st['diff'], sign=True)})")
             for (a, b), m in ((EARLY, st["early_mean"]), (LATE, st["late_mean"])):
                 ax.plot([a, b], [m, m], color=col, lw=1.2, alpha=0.8, solid_capstyle="butt")
-        ax.set_xlim(1950, 2025); ax.set_xticks([1950, 1970, 1990, 2010])
-        ax.set_ylabel(f"Compound ({UNIT_C})", fontsize=5.6)
-        _style_xy(ax)
-        ax.legend(loc="upper left", fontsize=5.0, title=f"Mean of 120 cells; change ({UNIT_C})",
-                  title_fontsize=5.0, alignment="left")
+        ax.set_xlim(1950, 2025); ax.set_xticks([1950, 1970, 1990, 2010]); ax.set_ylabel(f"Compound ({UNIT_C})", fontsize=5.6)
+        _style_xy(ax); ax.legend(loc="upper left", fontsize=5.0, title=f"Land mean; change ({UNIT_C})", title_fontsize=5.0, alignment="left")
         plabel(ax, "d", dx=-22, dy=2)
         return save(fig, "figS_sampling", "figS_sampling")
 

@@ -25,7 +25,7 @@ To check a result without rerunning anything, use [`PAPER_MAP.md`](../PAPER_MAP.
 | | [`south_asia/`](south_asia/) | ERA5 humidity against homogenised stations; South Asia |
 | ENSO and other modes | [`climate_modes/`](climate_modes/) | Six modes of variability |
 | Cropland and human exposure | [`exposure/`](exposure/) | Exposure with HYDE 3.5 population and cropland |
-| Supplementary Note 2 | [`sampling_validation/`](sampling_validation/) | 6-hourly against hourly ERA5 at 120 cells |
+| Supplementary Note 2 | [`sampling/`](sampling/) | Four against 24 hourly values a day, on every land cell |
 | Methods: SPEI | [`spei_validation/`](spei_validation/) | The SPEI fit against an independent library |
 | The paper's numbers and tables | [`paper_numbers/`](paper_numbers/), [`text_checks/`](text_checks/) | Every reported number, Tables 1–2, the Supplementary Tables |
 | Inputs | [`data_download/`](data_download/) | Downloads of the independent data sets |
@@ -35,6 +35,7 @@ To check a result without rerunning anything, use [`PAPER_MAP.md`](../PAPER_MAP.
 1. The pipeline (`run_all.sh`), then the downloads in `data_download/`.
 2. Input caches: `alternative_data/prep_era5.py`; `alternative_data/prep_alt.py` for `cru_pre cru_pet gpcc chirps tamsat`;
    `pet_choice/prep_pev.py`; `exposure/prep_hyde.py`; `climate_modes/prep_monthly_compound.py`.
+   Then `sampling/follow_land.py` and `sampling/prep_24h.py PET`, which `et0_drivers/` and `south_asia/` read.
 3. Experiments: `alternative_data/run_swap.py`; `era5_free_1deg/build_heat.py` then `build_drought.py`;
    `same_window/run_common.py` then `obs1deg_common.py`.
 4. Analyses (any order): `pixel_significance/`, `precip_vs_demand/`, `et0_drivers/` (`extract`, `compute`,

@@ -1,4 +1,5 @@
-"""O: what does "evaporative demand" mean physically, by aridity class? (audit items 4-5; R3.3, R2 G1)
+"""24-HOUR VERSION (2027-01-01): monthly FAO-56 step with soil heat flux; "clim" = calendar-month climatology.
+O: what does "evaporative demand" mean physically, by aridity class? (audit items 4-5; R3.3, R2 G1)
 
 Generalises south_asia/sas_et0_drivers.py from South Asia to all land, on a regular 2x2 subsample of
 the ERA5 analysis-land cells (every 2nd row and column: ~62k cells, an unbiased 0.5-deg-spaced sample).
@@ -46,81 +47,48 @@ SUB = np.flatnonzero((_r % 2 == 0) & (_c % 2 == 0))          # indices into the 
 CELLS = _cell[SUB]; RR, CC = CELLS // 1440, CELLS % 1440
 
 
+ND = np.array([pd.Timestamp(y, m, 1).days_in_month for y in YEARS for m in range(1, 13)])
+H24 = ROOT / "analysis_data/h24"                       # 24-hour fields on the land cells (sampling)
+
+
 def extract():
-    import xarray as xr
-    t0 = time.time()
-    T = sum(pd.Timestamp(y, m, 1).days_in_month for y in YEARS for m in range(1, 13))
-    mm = {v: np.lib.format.open_memmap(OUT / f"l1_{v}.npy", mode="w+", dtype=np.float32, shape=(T, SUB.size)) for v in VARS}
-    times = np.empty(T, "datetime64[ns]")
-    off = 0
-    for y in YEARS:
-        for m in range(1, 13):
-            z = xr.open_zarr(C.daily_month_zarr(y, m))
-            n = z.sizes["time"]
-            for v in VARS:
-                mm[v][off:off + n] = z[v].values[:, RR, CC]
-            times[off:off + n] = z["time"].values
-            off += n
-        for v in VARS:
-            mm[v].flush()
-        print(y, f"{time.time() - t0:.0f}s", flush=True)
-    np.save(OUT / "l1_times.npy", times.astype("datetime64[ns]").astype("int64"))
+    """Daily fields needed by south_asia/hadisdh_humidity.py on the subsample, from the NVMe land copies."""
+    from concurrent.futures import ThreadPoolExecutor
+    off = np.r_[0, ND.cumsum()]; ym = [(y, m) for y in YEARS for m in range(1, 13)]
+    for v in ("ea", "ps", "tasmax", "tasmin"):
+        mm = np.lib.format.open_memmap(OUT / f"l1_{v}.npy", mode="w+", dtype=np.float32, shape=(int(off[-1]), SUB.size))
+        def put(i): mm[off[i]:off[i + 1]] = np.load(H24 / f"land_daily/{v}/{ym[i][0]}_{ym[i][1]:02d}.npy")[:, SUB]
+        with ThreadPoolExecutor(8) as ex: list(ex.map(put, range(912)))
+        mm.flush(); print("extracted", v, flush=True)
+    np.save(OUT / "l1_times.npy", (np.datetime64("1950-01-01") + np.arange(off[-1])).astype("datetime64[ns]").astype("int64"))
     np.save(OUT / "l1_sub_index.npy", SUB)
-    print("extracted", SUB.size, "cells", flush=True)
 
 
 def compute():
+    """Monthly FAO-56 step (pet.monthly_et0, soil heat flux included), 24-hour inputs."""
     from chd import pet, spei as S, drylands, regions
     from scipy.special import ndtri
     import robust_stats as RS
-    t0 = time.time()
-    assert (np.load(OUT / "l1_sub_index.npy") == SUB).all()
-    times = pd.DatetimeIndex(np.load(OUT / "l1_times.npy").astype("datetime64[ns]"))
-    F = {v: np.load(OUT / f"l1_{v}.npy", mmap_mode="r") for v in VARS}
-    yr = times.year.values; doy = times.dayofyear.values
-    uy = np.array(YEARS); ny = uy.size
-    ym = yr * 12 + times.month.values - 1
-    um, inv = np.unique(ym, return_inverse=True)
-    N = SUB.size
-    # ---- driver annual means, cubic low-frequency fit, doy climatology -------------------------------------
+    t0 = time.time(); uy = np.array(YEARS); ny = uy.size; N = SUB.size
+    Z = np.load(H24 / "PET.npz"); X = {v: Z["mean_" + v][:, SUB].astype(np.float64) for v in VARS}
+    # ---- driver annual means, cubic low-frequency fit, calendar-month climatology --------------------------------
     tt = (uy - uy.mean()) / uy.std()
-    V = np.column_stack([np.ones(ny), tt, tt ** 2, tt ** 3])
+    V = np.column_stack([np.ones(ny), tt, tt ** 2, tt ** 3]); nd = ND.reshape(ny, 12, 1)
     lf, clim = {}, {}
     for v in VARS:
-        A = np.stack([np.asarray(F[v][yr == y]).mean(0) for y in uy])            # (ny, N)
-        coef, *_ = np.linalg.lstsq(V, A, rcond=None)
-        fit = V @ coef
-        lf[v] = (fit - fit.mean(0)).astype(np.float32)                              # (ny, N) anomaly of the LF part
-        s = np.zeros((366, N)); cnt = np.zeros(366)
-        for y in uy:
-            k = yr == y                                   # each doy occurs once per year -> plain fancy indexing
-            s[doy[k] - 1] += np.asarray(F[v][k], np.float64); cnt[doy[k] - 1] += 1
-        clim[v] = (s / cnt[:, None]).astype(np.float32)
-        print("prep", v, f"{time.time() - t0:.0f}s", flush=True)
+        Y = X[v].reshape(ny, 12, N); An = (Y * nd).sum(1) / nd.sum(1)                # (ny, N) annual means
+        fit = V @ np.linalg.lstsq(V, An, rcond=None)[0]
+        lf[v] = np.repeat(fit - fit.mean(0), 12, axis=0)                             # (912, N) anomaly of the LF part
+        clim[v] = np.tile(Y.mean(0), (ny, 1))
     groups = {"temperature": ("tasmax", "tasmin"), "humidity": ("ea",), "shortwave": ("rs",),
               "longwave": ("rl",), "wind": ("u2",), "pressure": ("ps",)}
     variants = ["actual"] + [f"lf_{g}" for g in groups] + ["lf_all"] + [f"clim_{g}" for g in groups]
-    PETm = {k: np.zeros((um.size, N), np.float32) for k in variants}
-    for y in uy:
-        k = np.flatnonzero(yr == y); yi = y - uy[0]
-        X = {v: np.asarray(F[v][k]) for v in VARS}
-        Xlf = {v: X[v] - lf[v][yi][None] for v in VARS}
-        Xcl = {v: clim[v][doy[k] - 1] for v in VARS}
-        mi = inv[k]
-        starts = np.r_[0, np.flatnonzero(np.diff(mi)) + 1]; mrows = mi[starts]   # months are contiguous in time
-        for var in variants:
-            if var == "actual":
-                kw = X
-            elif var == "lf_all":
-                kw = Xlf
-            elif var.startswith("lf_"):
-                g = groups[var[3:]]; kw = {v: (Xlf[v] if v in g else X[v]) for v in VARS}
-            else:
-                g = groups[var[5:]]; kw = {v: (Xcl[v] if v in g else X[v]) for v in VARS}
-            e = pet.et0_fao56(kw["tasmax"], kw["tasmin"], kw["rs"], kw["rl"], kw["u2"], kw["ea"], kw["ps"])
-            PETm[var][mrows] += np.add.reduceat(e, starts, axis=0).astype(np.float32)
-        if y % 10 == 0:
-            print("ET0", y, f"{time.time() - t0:.0f}s", flush=True)
+    PETm = {}
+    for var in variants:
+        g = () if var == "actual" else tuple(VARS) if var == "lf_all" else groups[var.split("_", 1)[1]]
+        kw = {v: (X[v] if v not in g else clim[v] if var.startswith("clim_") else X[v] - lf[v]) for v in VARS}
+        PETm[var] = pet.monthly_et0(kw, ND)
+        print("ET0", var, f"{time.time() - t0:.0f}s", flush=True)
     l2 = E["PET"][:, SUB]
     err = float(np.abs(PETm["actual"] - l2).max())
     print(f"TEST monthly ET0 vs pipeline L2 PET: max |diff| = {err:.5f} mm/month (mean {l2.mean():.1f})", flush=True)

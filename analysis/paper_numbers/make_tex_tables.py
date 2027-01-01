@@ -11,6 +11,7 @@ generated from the CSVs so no number is transcribed by hand (2026-11-16).
 Outputs: analysis_data/paper_numbers/table1_regional.tex, table2_aridity.tex
 """
 from pathlib import Path
+import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -22,7 +23,7 @@ HS = pd.read_csv(DR / "south_asia/hadisdh_scaled_units.csv")
 DAG = "$^{\\dagger}$"
 NAME = {"SAH": "Sahara", "NEAF": "N. Eastern Africa", "SEAF": "S. Eastern Africa", "ARP": "Arabian Peninsula",
         "MDG": "Madagascar", "WSAF": "W. Southern Africa", "MED": "Mediterranean", "WCA": "W.C. Asia",
-        "CAF": "Central Africa", "SCA": "S. Central America", "SAS": "South Asia"}
+        "CAF": "Central Africa", "SCA": "S. Central America", "SES": "S.E. South America", "SAS": "South Asia"}
 
 
 def f2(x): return f"{x:.2f}".replace("-", "$-$")
@@ -44,9 +45,11 @@ assert r.loc["SAS", "change"] == r["change"].min()
 (DR / "paper_numbers/table1_regional.tex").write_text("\n".join(lines) + "\n")
 
 # ---- Table 2 ---------------------------------------------------------------------------------------------------
-LAND = {"hyper-arid": ("Hyper-arid", "0.00--0.05", 9.7), "arid": ("Arid", "0.05--0.20", 11.2), "semi-arid": ("Semi-arid", "0.20--0.50", 12.8),
-        "dry sub-humid": ("Dry sub-humid", "0.50--0.65", 6.0), "humid": ("Humid", "$\\ge$0.65", 60.3),
-        "drylands (AI<0.65)": ("Drylands", "$<$0.65", 39.7)}
+_E = np.load(DR / "paper_numbers/land_cells_1950_2025.npz"); _w = np.cos(np.deg2rad(_E["lat"][_E["cell"] // 1440])); _ai = _E["ai"]
+sh = lambda lo, hi: 100 * _w[(_ai >= lo) & (_ai < hi)].sum() / _w.sum()            # land shares from the aridity index of this record (2027-01-01)
+LAND = {"hyper-arid": ("Hyper-arid", "0.00--0.05", sh(0, .05)), "arid": ("Arid", "0.05--0.20", sh(.05, .2)),
+        "semi-arid": ("Semi-arid", "0.20--0.50", sh(.2, .5)), "dry sub-humid": ("Dry sub-humid", "0.50--0.65", sh(.5, .65)),
+        "humid": ("Humid", "$\\ge$0.65", sh(.65, np.inf)), "drylands (AI<0.65)": ("Drylands", "$<$0.65", sh(0, .65))}
 HSK = {"drylands (AI<0.65)": "drylands"}
 lines = []
 for u, (lab, air, land) in LAND.items():

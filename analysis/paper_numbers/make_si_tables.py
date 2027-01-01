@@ -176,6 +176,8 @@ w1 = pd.read_csv(DR / "same_window/table_W1_1951_2020.csv")
 o1 = pd.read_csv(DR / "same_window/obs1deg_W1_table.csv")
 w2 = pd.read_csv(DR / "same_window/table_W2_1983_2020.csv")
 GR = ["land", "hyper-arid", "drylands", "humid"]
+_c = lambda t: f"{int(t[t.group == 'land'].n_cells.max()):,}".replace(",", "{,}")
+NC = [_c(w1), _c(o1), _c(w2[w2.cells == "common"]), _c(w2[w2.cells == "tamsat"])]            # cell counts quoted in the captions
 
 
 def rec_row(label, sub, dsub=None):
@@ -216,7 +218,7 @@ N_NUS, P_NUS, S_NUS, *_ = _st("nonUS"); N_USW, P_USW, *_ = _st("USW"); N_USC, P_
 _n = lambda x: f"{x:,}".replace(",", "{,}")
 STATION_TEXT = (f"Of the {_n(len(hs_))} long GHCN-Daily stations, {_n(N_NUS)} lie outside the United States. Of these, {P_NUS:.0f}\\% show "
                 f"more heatwave months in 1994--2023 than in 1961--1990, and {S_NUS:.0f}\\% have the same sign as ERA5. In the United "
-                f"States, GHCN-Daily includes the unhomogenised Cooperative Observer network, with documented changes of "
+                f"States, GHCN-Daily\\cite{{Menne2012}} includes the unhomogenised Cooperative Observer network, with documented changes of "
                 f"observation time and instruments\\cite{{Menne2009}}. There, {P_USW:.0f}\\% of the {N_USW} first-order and {P_USC:.0f}\\% of the "
                 f"{_n(N_USC)} cooperative stations show more heatwave months. At the cooperative stations the mean change "
                 f"({C_ST:.2f} months\\,yr$^{{-1}}$) is a third of that in ERA5 ({C_E5:.2f}) and in Berkeley Earth at the same locations ({C_BE:.2f})")
@@ -230,13 +232,13 @@ window.}\revtag{R1.3b, R2.2, E.1} Each record keeps the definition of the main t
 Methods). Columns give the relative change of the mean annual number of compound months between 1951--1980 and
 1991--2020 (every change is significant, $p<0.001$). They also give the ratio of the hyper-arid to the humid-land change
 and the 1979--2020 least-squares trend of compound and drought months (event-months\,decade$^{-1}$). 0.25$^\circ$
-records share 247{,}296 land cells; 1$^\circ$ records share the 14{,}407 Berkeley Earth cells (93\% of land). Over
-1983--2020 on $60^\circ$S--$60^\circ$N (186{,}314 cells), the land compound change is taken between 1983--2001 and
+records share """ + NC[0] + r""" land cells; 1$^\circ$ records share the """ + NC[1] + r""" Berkeley Earth cells (93\% of land). Over
+1983--2020 on $60^\circ$S--$60^\circ$N (""" + NC[2] + r""" cells), the land compound change is taken between 1983--2001 and
 2002--2020. This change (and the 1983--2020 trend) is: """ + w2line + r""". CHIRPS-P uses CHIRPS $P$ with ERA5 $PET$.
 Heat checks: the land-mean annual heatwave-month series of ERA5 and Berkeley Earth correlate at $r=0.99$ (1951--2023).
 """ + STATION_TEXT + r""". Over Africa, the 1979--2023
 heatwave-month trend is """ + f"{cpc.loc['Africa (kept cells)', 'ERA5_tr']:.2f}" + r""" (ERA5), """ + f"{cpc.loc['Africa (kept cells)', 'Berkeley_tr']:.2f}" + r""" (Berkeley Earth), and
-""" + f"{cpc.loc['Africa (kept cells)', 'CPC_tr']:.2f}" + r""" months\,decade$^{-1}$ (CPC gauge analysis; Supplementary Table~\ref{tab:africaheat}).}
+""" + f"{cpc.loc['Africa (kept cells)', 'CPC_tr']:.2f}" + r""" months\,decade$^{-1}$ (CPC station analysis; Supplementary Table~\ref{tab:africaheat}).}
 \label{tab:robust}
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{lccccccc}
@@ -282,6 +284,9 @@ for key, (h, d), lab in [("ERA5xERA5 [1deg W1]", ("ERA5", "ERA5"), "1$^\\circ$ E
     pa = oac[(oac.heat == h) & (oac.drought == d)].p_supF.iloc[0]
     rows.append(f"{lab} & {r.years.replace('-', '--')} & {SHAPE[r.best]} & {f(r.tr_pre1979, 3)}{dag(r.p_pre1979)} & "
                 f"{f(r.tr_post1979, 3)} & {fp(pa)} & -- \\\\")
+_sig = [k for k, *_ in RECS if acc1.loc[k.split(" ")[0], "p_supF"] < 0.05] + [f"{r.heat}x{r.drought}" for r in oac.itertuples() if r.p_supF < 0.05]
+print("sup-F p < 0.05 within 1979-2020:", _sig, "| within 1983-2020:", acc2.index[acc2.p_supF < 0.05].tolist())
+assert set(_sig) == {"ERA5 [0.25]", "ERA5xERA5"} and not (acc2.p_supF < 0.05).any()         # caption: only the two ERA5 records
 T["tab:shape"] = r"""\begin{revblock}
 \begin{table}[htbp]
 \centering
@@ -341,7 +346,7 @@ T["tab:africa"] = r"""\begin{revblock}
 \centering
 \footnotesize
 \caption{\textbf{Africa: compound and drought months with every precipitation data set.}\revtag{R1.3b, R1.6} Least-squares
-trend over 1983--2020 of compound and drought months on the 46{,}232 cells covered by TAMSAT, with each precipitation data
+trend over 1983--2020 of compound and drought months on the """ + NC[3] + r""" cells covered by TAMSAT, with each precipitation data
 set. All use ERA5 $PET$ except CRU-full, which uses CRU~TS $PET$; $^{\dagger}$: $p\ge0.05$. In the drylands the increase
 holds in every data set. In humid Central and East Africa, ERA5's heat and drought trends exceed the station-based estimates
 (this table and Supplementary Table~\ref{tab:africaheat}), whose station support and variability decline after 2000 (Supplementary
@@ -359,8 +364,8 @@ Unit & ERA5 & CHIRPS & TAMSAT & GPCC & CRU-P & CRU-full \\
 \begin{table}[htbp]
 \centering
 \footnotesize
-\caption{\textbf{Africa: heatwave months against gauge-based temperature.}\revtag{R1.3b, R1.6} Heatwave-month trend over
-1979--2023 (months\,decade$^{-1}$) from ERA5, Berkeley Earth, and the CPC gauge-based analysis on common $1^\circ$ cells and
+\caption{\textbf{Africa: heatwave months against station-based temperature.}\revtag{R1.3b, R1.6} Heatwave-month trend over
+1979--2023 (months\,decade$^{-1}$) from ERA5, Berkeley Earth, and the CPC station-based analysis on common $1^\circ$ cells and
 days. Each uses its own 1981--2010 $T_{90}$; the last column gives the correlation of ERA5 with CPC. Region abbreviations as
 in Supplementary Table~\ref{tab:full}; $^{\dagger}$: $p\ge0.05$.}
 \label{tab:africaheat}
@@ -397,6 +402,12 @@ G = ["hyper-arid", "arid", "semi-arid", "dry sub-humid", "drylands", "humid", "l
 GL = {"hyper-arid": "Hyper-arid", "arid": "Arid", "semi-arid": "Semi-arid", "dry sub-humid": "Dry sub-humid",
       "drylands": "Drylands", "humid": "Humid", "land": "Land"}
 DSN = ["ERA5", "CRU-P", "CRU-full", "GPCC-P", "CHIRPS-P", "ERA5-pev"]
+_j = cf[cf.group.isin(G) & cf.data.isin(DSN)].copy(); _j["j"] = 100 * (_j.joint_change / _j.actual_change).abs()
+_big = _j[(_j.j > 10.5)][["data", "group", "var", "actual_change", "j"]]; JMAX = _j[_j.j <= 10.5].j.max()       # exceptions are named in the caption
+assert set(zip(_big.data, _big.group)) == {("ERA5-pev", "hyper-arid"), ("CRU-full", "humid")}, _big
+JPEV, JCRU = _big[_big.data == "ERA5-pev"].j.max(), _big[_big.data == "CRU-full"].iloc[0]; assert JCRU["var"] == "drought"
+JTXT = (f"{JMAX:.0f}\\% of the change ({JPEV:.0f}\\% with ERA5 potential evaporation in hyper-arid land, and {JCRU.j:.0f}\\% of the small "
+        f"humid-land drought change of {JCRU.actual_change:.2f} months\\,yr$^{{-1}}$ with CRU-full).")
 rows = []
 for var, vlab in (("drought", "Drought months: change, and shares (\\%) carried by the change in $PET$ / in $P$"),
                   ("compound", "Compound months: change, and shares (\\%) carried by $PET$ / $P$ / heatwave months")):
@@ -409,6 +420,7 @@ for var, vlab in (("drought", "Drought months: change, and shares (\\%) carried 
                 cells.append("--"); continue
             r = r.iloc[0]; a = r.actual_change
             pet, p = 100 * r.PETcontrib_change / a, 100 * r.Pcontrib_change / a
+            pet, p = (0.0 if abs(v) < 0.5 else v for v in (pet, p))                      # print 0, not -0
             if var == "drought":
                 cells.append(f"{a:.2f}: {pet:.0f} / {p:.0f}".replace("-", "$-$"))
             else:
@@ -424,8 +436,8 @@ precipitation, and in heatwave months.}\revtag{R2.1, R3.3} SPEI-1 is recomputed 
 of $P$, or of both removed per cell and calendar month (Methods). Year-to-year variability is kept, and the fitted
 distribution of the actual water balance is reused. Each cell gives the change in months\,yr$^{-1}$ and the share of it
 removed with each component's change. Changes are from 1950--1979 to 1996--2025 (GPCC to 1991--2020; CHIRPS from 1981--2002
-to 2004--2025). For compound months the heat share is the change that remains with both components detrended. The joint remainder is at
-most 9\% of the change (17\% with ERA5 potential evaporation in hyper-arid land). In hyper-arid land precipitation is
+to 2003--2025). For compound months the heat share is the change that remains with both components detrended. The joint remainder is at
+most """ + JTXT + r""" In hyper-arid land precipitation is
 near zero, so its share there is small by construction; the shares are statistical contributions, not a causal
 partition. In CRU-P, GPCC-P, and CHIRPS-P, $PET$ is ERA5's; CRU-full and ERA5-pev change $PET$.}
 \label{tab:attribution}
@@ -604,34 +616,33 @@ Hazard / population / interaction & Symmetric hazard / population & Symmetric ha
 \end{table}
 \end{revblock}"""
 
-# ---------------------------------------------------------------- tab:sampling (6-hourly vs hourly; text_checks/sampling_change.py)
-sc = pd.read_csv(DR / "text_checks/sampling_change_classes.csv").set_index("cls")
+# ---------------------------------------------------------------- tab:sampling (sampling/sampling_full_grid.py, every land cell)
+sc = pd.read_csv(DR / "text_checks/sampling_full_units.csv").set_index(["unit", "var", "data"])
+sg = pd.read_csv(DR / "text_checks/sampling_full_agreement.csv"); sg = sg[(sg["var"] == "compound") & (sg.against == "24h")].set_index("unit")
 rows = []
 for c, lab in [("hyper-arid", "Hyper-arid"), ("arid", "Arid"), ("semi-arid", "Semi-arid"), ("dry sub-humid", "Dry sub-humid"),
-               ("humid", "Humid"), ("all", "All 120 cells")]:
-    r = sc.loc[c]
-    for v in ("compound", "heat", "drought"):
-        assert r[f"{v}_p_4h"] < 0.05 and r[f"{v}_p_24h"] < 0.05, (c, v)          # caption: every change significant
-    if c == "all":
+               ("humid", "Humid"), ("drylands", "Drylands"), ("land", "Land")]:
+    if c == "drylands":
         rows.append("\\midrule")
-    rows.append(f"{lab} & " + " & ".join(f"{r[f'{v}_change_{t}']:.2f}" for v in ("compound", "heat", "drought") for t in ("4h", "24h"))
-                + f" & {100 * r.compound_agree:.1f} & {r.dTmax:.2f} \\\\")
+    for v in ("compound", "heat", "drought"):
+        assert all(sc.loc[(c, v, k), "p"] < 0.05 for k in ("6h", "24hd", "24h")), (c, v)          # caption: every change significant
+    rows.append(f"{lab} & " + " & ".join(f"{sc.loc[(c, v, k), 'change']:.2f}" for v, ks in (("compound", ("6h", "24hd", "24h")), ("heat", ("6h", "24h")),
+                ("drought", ("6h", "24hd", "24h"))) for k in ks) + " \\\\")
 T["tab:sampling"] = r"""\begin{revblock}
 \begin{table}[htbp]
 \centering
 \footnotesize
-\caption{\textbf{Changes from 6-hourly and hourly sampling.}\revtag{R1.6} Change between the 1950--1979 and 1996--2025 means
-(months\,yr$^{-1}$) from the four synoptic hours used in this study (4~h) and from all 24 hourly values (24~h). The changes
-are for the cosine-weighted mean annual series of 120 land cells, 24 per aridity class (Supplementary Note~2). Every change
-is significant ($p<0.05$) under both samplings. Agreement: share of months classified identically as
-compound or not (\%). $\Delta T_{\max}$: mean amount by which the four-sample $T_{\max}$ falls below the hourly maximum
-($^\circ$C).}
+\caption{\textbf{Changes with four and with 24 hourly values a day.}\revtag{R1.6} Change between the 1950--1979 and 1996--2025 means
+(months\,yr$^{-1}$) of the area-weighted annual series, on every land cell of the record (Supplementary Note~2). 4~h: the four
+synoptic hours 00/06/12/18~UTC with $ET_0$ computed daily. 24~h, daily: all 24 hourly values with $ET_0$ computed daily. 24~h: this study
+(all 24 hourly values and the monthly $ET_0$ step of Methods). Heatwave months do not depend on $ET_0$. Every change is
+significant ($p<0.05$).}
 \label{tab:sampling}
 \begin{tabular}{lcccccccc}
 \toprule
- & \multicolumn{2}{c}{Compound} & \multicolumn{2}{c}{Heatwave} & \multicolumn{2}{c}{Drought} & Agreement & $\Delta T_{\max}$ \\
-\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
-Class & 4~h & 24~h & 4~h & 24~h & 4~h & 24~h & (\%) & ($^\circ$C) \\
+ & \multicolumn{3}{c}{Compound} & \multicolumn{2}{c}{Heatwave} & \multicolumn{3}{c}{Drought} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-6}\cmidrule(lr){7-9}
+Class & 4~h & 24~h, daily & 24~h & 4~h & 24~h & 4~h & 24~h, daily & 24~h \\
 \midrule
 """ + "\n".join(rows) + r"""
 \bottomrule

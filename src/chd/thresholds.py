@@ -123,7 +123,9 @@ def t90_for_baseline(baseline: C.Period, percentile=None, window=None) -> Path:
     window = window or C.HW_WINDOW_DAYS
     years = list(range(baseline.start, baseline.end + 1))
 
-    tx, doy, _times = load_tasmax_sequential(years)     # (T, lat, lon)
+    tx, doy, _times = load_tasmax_sequential_cached(range(C.YEAR_START, C.YEAR_END + 1))     # (T, lat, lon), NVMe cache
+    yy = pd.DatetimeIndex(_times).year; k = np.flatnonzero((yy >= baseline.start) & (yy <= baseline.end))
+    tx, doy = tx[k[0]:k[-1] + 1], doy[k[0]:k[-1] + 1]
     T, nlat, nlon = tx.shape
     widx, counts = _window_indices(doy, window)
     txf = tx.reshape(T, nlat * nlon)

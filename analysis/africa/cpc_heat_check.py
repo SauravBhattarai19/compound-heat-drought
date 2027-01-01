@@ -1,7 +1,7 @@
 """J step 2: Africa heat check with a third, gauge-based daily Tmax (NOAA CPC Global Unified, 0.5 deg,
 1979-; GTS station reports interpolated, cells without nearby stations left missing).
 
-ERA5 (pipeline 6-hourly Tmax aggregated to 1 deg, H/tx_e5.npy), Berkeley Earth (H/tx_be.npy) and CPC
+ERA5 (pipeline Tmax from all 24 hours, aggregated to 1 deg, H/tx_e5.npy), Berkeley Earth (H/tx_be.npy) and CPC
 (2x2 block mean to the Berkeley 1-deg cells, a 1-deg cell kept only if all four 0.5-deg cells are finite
 on the day) on the African 1-deg cells of analysis H, 1979-2023. CPC has no 1961-1990 record, so ALL
 THREE use a common 1981-2010 T90 baseline (+-15 d, >= 3-day runs; H/common.heat_months). The union of

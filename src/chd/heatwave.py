@@ -57,7 +57,7 @@ def monthly_metrics_for_baseline(baseline: C.Period) -> Path:
     t90 = xr.open_zarr(C.HW_DIR / baseline.slug() / "t90.zarr")["t90"].values  # (366,lat,lon)
 
     years = list(range(C.YEAR_START, C.YEAR_END + 1))
-    tx, doy, times = thresholds.load_tasmax_sequential(years)   # (T, lat, lon), doy, times
+    tx, doy, times = thresholds.load_tasmax_sequential_cached(years)   # (T, lat, lon), doy, times
     T, nlat, nlon = tx.shape
 
     # absolute month index per day + month-start coord

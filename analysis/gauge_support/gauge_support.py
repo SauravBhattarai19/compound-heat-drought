@@ -134,5 +134,5 @@ print(sp.loc[["land", "drylands", "SAH", "WAF", "CAF", "NEAF", "SEAF", "WSAF", "
 print(ex[ex.group.isin(["land", "CAF", "NEAF", "SEAF", "SAS", "WAF"]) & (ex.cells == "all cells")].pivot_table(
     index=["group", "decade"], columns="data", values="two_tailed").to_string())
 print(st[st.group.isin(["land", "drylands", "humid", "hyper-arid"]) & (st["var"] == "compound")][
-    ["group", "cells", "n_cells", "data", "change", "pct", "ts79", "p79"]].to_string(index=False))
+    ["group", "cells", "n_cells", "data", "change", "pct", "tr79", "p79"]].to_string(index=False))
 print("done", f"{time.time() - t0:.0f}s")

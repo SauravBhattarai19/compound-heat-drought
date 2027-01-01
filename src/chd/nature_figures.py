@@ -15,7 +15,7 @@ dataviz method: one fixed identity colour per quantity across every figure (heat
 drought, compound, P, PET, ...), blue-red diverging maps with a neutral grey midpoint,
 one-hue sequential ramps for magnitude, an ordered dry-to-humid ramp for aridity.
 
-Driver: scripts/12_nature_figures.py.
+Drivers: scripts/11_tables_and_cache.py cache; scripts/14_paper_figures.py.
 """
 from __future__ import annotations
 
@@ -1427,7 +1427,7 @@ def fig_framework_detailed():
         # ---- inputs -------------------------------------------------------- #
         _box(cv, 2, 111, 117, 13, fc="#ffffff", ec=INK2)
         cv.text(4, 121.6, "ERA5 reanalysis", fontsize=6.6, fontweight="bold", va="top")
-        cv.text(4, 117.8, "1950–2025 · 0.25° global grid · 00, 06, 12, 18 UTC (validated against all 24 h)\n"
+        cv.text(4, 117.8, "1950–2025 · 0.25° global grid · all 24 hourly values a day\n"
                           "2-m temperature and dewpoint · 10-m wind · surface pressure · precipitation ·\n"
                           "downward shortwave and longwave radiation", fontsize=5.3, va="top", color=INK2,
                 linespacing=1.2)
@@ -1439,7 +1439,7 @@ def fig_framework_detailed():
         # ---- lanes ---------------------------------------------------------- #
         lanes = [
             ("Heat", HEAT, 2.0, [
-                "Daily T$_{max}$\n(largest of the\nfour samples)",
+                "Daily T$_{max}$\n(largest of the\n24 hourly values)",
                 "T$_{90}$(day of year):\n90th percentile,\n±15 d, 1961–1990",
                 "Heatwave: ≥ 3\nconsecutive days\nwith T$_{max}$ > T$_{90}$",
                 "Heatwave month:\n≥ 1 heatwave day\nin the month"]),
@@ -1824,7 +1824,7 @@ def figS_enso():
 
 
 def figS_sampling():
-    d0 = Path(__file__).resolve().parents[2] / "analysis" / "sampling_validation"
+    d0 = Path(__file__).resolve().parents[2] / "analysis" / "sampling_validation"   # only in release v1.1.2; the paper now uses revision_figures.py
     d = pd.read_csv(d0 / "validation_points.csv")
     A = np.load(d0 / "validation_annual.npz")
     pts = pd.read_csv(d0 / "points.csv").set_index("pid").loc[A["pid"]]

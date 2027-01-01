@@ -5,8 +5,8 @@ Stations: TMAX valid on >= 90% of days in >= 80% of years 1961-2023 (and of each
 T90 1961-1990, +-15 d, >= 3-day runs, >= 1 heatwave day per month). The station's missing days are
 imposed on the gridded series and years failing completeness are dropped for both, so the comparison
 is like for like. ERA5 = nearest 0.25-deg cell of the pipeline tasmax; Berkeley = the 1-deg cell (if
-kept in analysis H). Grid values are areal means and ERA5 Tmax is 6-hourly sampled, so absolute
-values differ by construction; heatwave months use each series' own percentile threshold.
+kept in analysis H). Grid values are areal means, so absolute values differ from the station's
+by construction; heatwave months use each series' own percentile threshold.
 Metrics per station (1961-2023): annual heatwave-month correlation, Theil-Sen trend 1979-2023,
 change 1994-2023 minus 1961-1990. Aggregation: stations averaged in 2.5-deg boxes, boxes cos-lat
 weighted (declusters the dense US network), by aridity class and continent.

@@ -2,7 +2,7 @@
 then heatwave months (1961-1990 T90; pipeline definition) for both.
 
 Berkeley absolute Tmax = climatology[Berkeley day_of_year] + anomaly (Berkeley's own convention).
-ERA5 = the pipeline's 6-hourly-sampled daily Tmax (.tasmax_cache), area-weighted onto the 1-deg
+ERA5 = the pipeline's daily Tmax from all 24 hourly values (.tasmax_cache), area-weighted onto the 1-deg
 cells over Natural Earth land 0.25-deg cells only (cells with < 50% land coverage dropped).
 Berkeley's missing days are imposed on ERA5 too, so missingness cannot create a difference.
 1-deg cells kept: Berkeley land_mask > 0.5, lat > -60, ERA5 land coverage >= 0.5, and Berkeley

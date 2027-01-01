@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Export the derived data behind the paper to a Zenodo-ready folder (data deposit v1.1.0, revised paper).
+"""Export the derived data behind the paper to a Zenodo-ready folder (data deposit v1.2.0: all 24 hourly ERA5 values a day).
 
 Only the paper's single definition is exported: heatwave baseline 1961-1990, SPEI-1, SPEI calibration
 1950-2025 (full record).
@@ -37,7 +37,7 @@ BASE = C.HW_BASELINES["1961_1990"]
 CALIB = C.SPEI_CALIB_PERIODS["1950_2025"]
 TS = C.SPEI_COMPOUND_TS
 DR = ROOT / "analysis_data"            # outputs of the analysis/ scripts
-FIGM = C.FIG_DIR / "manuscript"        # figure cache (scripts/12) and tables (scripts/11)
+FIGM = C.FIG_DIR / "manuscript"        # figure cache and tables (scripts/11)
 ARCHIVE_DR = "analysis_data"           # the same folder inside paper_results.zip (path the public code reads)
 
 GLOBAL_ATTRS = dict(
@@ -47,6 +47,9 @@ GLOBAL_ATTRS = dict(
                 "month: both in the same calendar month"),
     hw_baseline="1961_1990", spei_timescale=TS, spei_calibration="1950_2025",
     source="Derived from ERA5 (Hersbach et al. 2020), Copernicus Climate Change Service",
+    inputs=("daily fields from all 24 hourly ERA5 values (NSF NCAR copy, d633000); FAO-56 reference "
+            "evapotranspiration at the monthly step with soil heat flux"),
+    version="1.2.0 (versions 1.0.0 and 1.1.0 used four ERA5 fields a day and a daily evapotranspiration step)",
     grid="ERA5 0.25 deg regular lat-lon, latitude 90 to -90, longitude -180 to 179.75",
     note="Ocean cells are computed but not meaningful; use analysis_land from masks_era5_grid.nc",
 )
@@ -183,10 +186,16 @@ RESULTS = [
      "Shares of cropland and population in cells with a significant increase"),
     ("DR:text_checks/enso_period_change.csv", "analysis/text_checks/enso_period_change.py", "Results text (ENSO)",
      "Land-mean change and 1979-2025 trend with each ENSO phase's mean anomaly removed"),
-    ("DR:text_checks/sampling_change_cells.csv", "analysis/text_checks/sampling_change.py",
-     "Supplementary Fig. 1; Supplementary Note 2", "6-hourly vs hourly sampling: changes at the 120 test cells"),
-    ("DR:text_checks/sampling_change_classes.csv", "analysis/text_checks/sampling_change.py",
-     "Supplementary Table 4; Supplementary Note 2", "The same by aridity class"),
+    ("DR:text_checks/sampling_full_units.csv", "analysis/sampling/sampling_full_grid.py",
+     "Supplementary Fig. 1; Supplementary Table 4; Supplementary Note 2",
+     "Period means, change and trend by unit from four synoptic hours a day with daily ET0 (6h, the record of "
+     "version 1.1.0), from all 24 hours with daily ET0 (24hd), and from all 24 hours with monthly ET0 (24h, this version)"),
+    ("DR:text_checks/sampling_full_series.csv", "analysis/sampling/sampling_full_grid.py",
+     "Supplementary Fig. 1", "Annual land-mean series of the same three records"),
+    ("DR:text_checks/sampling_full_agreement.csv", "analysis/sampling/sampling_full_grid.py",
+     "Supplementary Note 2", "Month-by-month and cell-by-cell agreement between the records"),
+    ("DR:text_checks/sampling_full_inputs.txt", "analysis/sampling/sampling_full_grid.py",
+     "Supplementary Note 2", "Differences in the inputs (Tmax, precipitation, evapotranspiration)"),
     ("DR:modes/aggregate_corr.csv", "analysis/climate_modes/modes.py", "Supplementary Table 14; Results text",
      "Detrended correlations of land, class and regional compound series with six climate modes"),
     ("DR:modes/pixel_corr_fdr.csv", "analysis/climate_modes/modes.py", "Supplementary Table 14",
@@ -202,34 +211,34 @@ RESULTS = [
      "Exposure (person-months per year) with annual, fixed-2025 and LandScan-fixed population, by hazard data set"),
     ("DR:exposure/isimip_vs_hyde.csv", "analysis/exposure/isimip_crosscheck.py", "Supplementary Table 15",
      "Exposure with ISIMIP3a population vs HYDE 3.5"),
-    # ---- figure cache of the pipeline (scripts/12_nature_figures.py --cache) and tables (scripts/11)
-    ("FIG:nature/cache/fields.nc", "scripts/12_nature_figures.py --cache", "Figs 2, 5-7; Supplementary Figs 2, 8",
+    # ---- figure cache and tables of the pipeline (scripts/11)
+    ("FIG:nature/cache/fields.nc", "scripts/11_tables_and_cache.py cache", "Figs 2, 5-7; Supplementary Figs 2, 8",
      "0.25-deg fields: land, aridity index, desert and dryland masks, AR6 index, mean / early / late / change of "
      "compound, heat and drought months, desert-patch ids, ENSO composites, cropland fractions, LandScan 2024"),
-    ("FIG:nature/cache/series.csv", "scripts/12_nature_figures.py --cache", "Figs 1, 3, 5",
+    ("FIG:nature/cache/series.csv", "scripts/11_tables_and_cache.py cache", "Figs 1, 3, 5",
      "Annual area-weighted series (land, aridity classes, drylands)"),
-    ("FIG:nature/cache/regional_series.csv", "scripts/12_nature_figures.py --cache", "Fig. 4; Supplementary Figs 5-6",
+    ("FIG:nature/cache/regional_series.csv", "scripts/11_tables_and_cache.py cache", "Fig. 4; Supplementary Figs 5-6",
      "Annual series for the 44 AR6 land regions"),
-    ("FIG:nature/cache/patch_series.csv", "scripts/12_nature_figures.py --cache", "Supplementary Fig. 7",
+    ("FIG:nature/cache/patch_series.csv", "scripts/11_tables_and_cache.py cache", "Supplementary Fig. 7",
      "Annual series for the 15 desert patches"),
-    ("FIG:nature/cache/patches.json", "scripts/12_nature_figures.py --cache", "Fig. 6; Supplementary Fig. 7; Supplementary Table 3",
+    ("FIG:nature/cache/patches.json", "scripts/11_tables_and_cache.py cache", "Fig. 6; Supplementary Fig. 7; Supplementary Table 3",
      "Desert-patch letters, names and host regions"),
-    ("FIG:nature/cache/enso_series.csv", "scripts/12_nature_figures.py --cache", "Supplementary Fig. 8",
+    ("FIG:nature/cache/enso_series.csv", "scripts/11_tables_and_cache.py cache", "Supplementary Fig. 8",
      "ENSO phase per year and detrended land series"),
-    ("FIG:nature/cache/example_pixel.json", "scripts/12_nature_figures.py --cache", "Fig. 1",
+    ("FIG:nature/cache/example_pixel.json", "scripts/11_tables_and_cache.py cache", "Fig. 1",
      "Example cell for the study-design schematic"),
-    ("FIG:tables/aridity_class_stats.csv", "scripts/11_manuscript_figures.py", "Fig. 5a (area shares)",
+    ("FIG:tables/aridity_class_stats.csv", "scripts/11_tables_and_cache.py tables", "Fig. 5a (area shares)",
      "Aridity-class areas and statistics (the figure uses the land-area shares)"),
-    ("FIG:tables/aridity_driver_decomposition.csv", "scripts/11_manuscript_figures.py", "Fig. 5h",
+    ("FIG:tables/aridity_driver_decomposition.csv", "scripts/11_tables_and_cache.py decomp", "Fig. 5h",
      "Probability of a drought month with and without a heatwave month, by aridity class"),
-    ("FIG:tables/regional_stats.csv", "scripts/11_manuscript_figures.py", "Fig. 5 (region colours); Results text",
+    ("FIG:tables/regional_stats.csv", "scripts/11_tables_and_cache.py tables", "Fig. 5 (region colours); Results text",
      "Per AR6 region: area-weighted aridity index and summary statistics"),
-    ("FIG:tables/global_stats.csv", "scripts/11_manuscript_figures.py", "figure code input (Fig. 1)",
-     "Global-series statistics of the submitted version (Theil-Sen, Hamed-Rao, Pettitt), loaded by shared figure "
-     "code; the revised paper does not report these statistics (its numbers are in S1_units_era5.csv)"),
-    ("FIG:tables/enso_global_stats.csv", "scripts/11_manuscript_figures.py", "Supplementary Fig. 8",
+    ("FIG:tables/global_stats.csv", "scripts/11_tables_and_cache.py tables", "figure code input (Fig. 1)",
+     "Global-series statistics (Theil-Sen, Hamed-Rao, Pettitt) loaded by shared figure "
+     "code; the paper does not report these statistics (its numbers are in S1_units_era5.csv)"),
+    ("FIG:tables/enso_global_stats.csv", "scripts/11_tables_and_cache.py enso", "Supplementary Fig. 8",
      "Compound frequency by ENSO phase, with tests against the other phases and the RONI correlation"),
-    ("FIG:tables/onset_order_null.csv", "scripts/11_manuscript_figures.py",
+    ("FIG:tables/onset_order_null.csv", "scripts/11_tables_and_cache.py enso",
      "Supplementary Table 2; Supplementary Note 1", "Onset order (heat- vs drought-leading) against its null"),
 ]
 CELLS = [("DR:same_window/cells_W1_1951_2020.npz", f"{SW}/run_common.py"),
@@ -352,7 +361,7 @@ def maps(out: Path) -> Path:
         figure="Fig. 2 maps *_change; the stippling is *_fdr_significant_1950_2025 == 0",
         consistency_note=("The *_mean/early/late/change fields are those mapped in Fig. 2 (from the monthly flags). The trend "
               "tests use the annual series in analysis_data/swap/era5_1950_2025_cells.npz (paper_results.zip), "
-              "which differ from them at 20 (compound) and 62 (drought) of 247,495 land cells by one month in a "
+              "which differ from them at 17 (compound) and 43 (drought) of 247,495 land cells by one month in a "
               "30-year mean; land means agree to five decimals."),
         domain="tests on the analysis-land cells only (land excluding Antarctica); NaN / -1 elsewhere",
         **GLOBAL_ATTRS)

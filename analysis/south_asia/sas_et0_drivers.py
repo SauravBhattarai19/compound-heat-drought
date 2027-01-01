@@ -1,4 +1,5 @@
-"""F step 2: what drives the decline of ERA5 FAO-56 ET0 over South Asia? (R3.4 follow-up)
+"""24-HOUR VERSION (2027-01-01): monthly FAO-56 step with soil heat flux.
+F step 2: what drives the decline of ERA5 FAO-56 ET0 over South Asia? (R3.4 follow-up)
 
 Pass 1 (extract, slow, USB): daily L1 fields tasmax, tasmin, rs, rl, u2, ea, ps for the AR6 SAS land
 cells -> analysis_data/south_asia/l1_sas_<var>.npy (T, n) float32.
@@ -36,44 +37,32 @@ VARS = ["tasmax", "tasmin", "rs", "rl", "u2", "ea", "ps"]
 YEARS = range(C.YEAR_START, C.YEAR_END + 1)
 
 
+ND = np.array([pd.Timestamp(y, m, 1).days_in_month for y in YEARS for m in range(1, 13)])
+H24 = ROOT / "analysis_data/h24"                       # 24-hour fields on the land cells (sampling)
+
+
 def extract():
-    t0 = time.time()
-    T = sum(pd.Timestamp(y, m, 1).days_in_month for y in YEARS for m in range(1, 13))
-    mm = {v: np.lib.format.open_memmap(OUT / f"l1_sas_{v}.npy", mode="w+", dtype=np.float32, shape=(T, cells.size)) for v in VARS}
-    times = np.empty(T, "datetime64[ns]")
-    off = 0
-    for y in YEARS:
-        for m in range(1, 13):
-            z = xr.open_zarr(C.daily_month_zarr(y, m))
-            n = z.sizes["time"]
-            for v in VARS:
-                blk = z[v][:, r0:r1, c0:c1].values
-                mm[v][off:off + n] = blk[:, r - r0, c - c0]
-            times[off:off + n] = z["time"].values
-            off += n
-        print(y, f"{time.time() - t0:.0f}s", flush=True)
+    off = np.r_[0, ND.cumsum()]; ym = [(y, m) for y in YEARS for m in range(1, 13)]
+    from concurrent.futures import ThreadPoolExecutor
     for v in VARS:
-        mm[v].flush()
-    np.save(OUT / "l1_sas_times.npy", times.astype("datetime64[ns]").astype("int64"))
+        out = np.empty((int(off[-1]), cells.size), np.float32)
+        def put(i): out[off[i]:off[i + 1]] = np.load(H24 / f"land_daily/{v}/{ym[i][0]}_{ym[i][1]:02d}.npy")[:, sas_l]
+        with ThreadPoolExecutor(8) as ex: list(ex.map(put, range(912)))
+        np.save(OUT / f"l1_sas_{v}.npy", out)
+    np.save(OUT / "l1_sas_times.npy", (np.datetime64("1950-01-01") + np.arange(off[-1])).astype("datetime64[ns]").astype("int64"))
     print("extracted", cells.size, "cells", flush=True)
 
 
 def compute():
+    """Monthly FAO-56 step (pet.monthly_et0); a driver is held at its calendar-month climatology."""
     times = pd.DatetimeIndex(np.load(OUT / "l1_sas_times.npy").astype("datetime64[ns]"))
     F = {v: np.load(OUT / f"l1_sas_{v}.npy") for v in VARS}
-    doy = times.dayofyear.values
-    clim = {v: np.stack([F[v][doy == d].mean(0) for d in range(1, 367)]) for v in VARS}
-    ym = times.year.values * 12 + times.month.values - 1
-    um, inv = np.unique(ym, return_inverse=True)
-
-    def monthly_sum(x):
-        out = np.zeros((um.size, x.shape[1]))
-        np.add.at(out, inv, x)
-        return out
+    st = np.r_[0, ND.cumsum()[:-1]]
+    Xm = {v: np.add.reduceat(F[v].astype(np.float64), st, axis=0) / ND[:, None] for v in VARS}
+    clim = {v: np.tile(Xm[v].reshape(-1, 12, cells.size).mean(0), (len(list(YEARS)), 1)) for v in VARS}
 
     def et0(over=()):
-        kw = {v: (clim[v][doy - 1] if v in over else F[v]) for v in VARS}
-        return monthly_sum(pet.et0_fao56(kw["tasmax"], kw["tasmin"], kw["rs"], kw["rl"], kw["u2"], kw["ea"], kw["ps"]))
+        return pet.monthly_et0({v: (clim[v] if v in over else Xm[v]) for v in VARS}, ND)
 
     act = et0()
     l2 = E["PET"][:, sas_l]

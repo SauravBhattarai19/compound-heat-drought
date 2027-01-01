@@ -24,13 +24,12 @@ from pathlib import Path
 # --------------------------------------------------------------------------- #
 # Paths
 # --------------------------------------------------------------------------- #
-# Raw ERA5 input (monthly NetCDF, see README) and the root for every derived store.
+# Hourly ERA5 input (written by scripts/00_download_era5.py) and the root for every derived store.
 # Set them with the CHD_ERA5_DIR / CHD_DATA_ROOT environment variables.
 ERA5_DIR = Path(os.environ.get("CHD_ERA5_DIR", Path(__file__).parent / "era5"))
-ERA5_PATTERN = "era5_daily_{year:04d}_{month:02d}.nc"
 DATA_ROOT = Path(os.environ.get("CHD_DATA_ROOT", Path(__file__).parent / "data"))
 
-DAILY_ZARR   = DATA_ROOT / "L1_daily"          # per-year zarr stores
+DAILY_ZARR   = DATA_ROOT / "L1_merged"         # one store per month: links to the L1_daily/<group> arrays
 MONTHLY_ZARR = DATA_ROOT / "L2_monthly.zarr"   # monthly PET, P, D
 SPEI_ZARR    = DATA_ROOT / "L3_spei.zarr"      # SPEI-1/3/6/12
 HW_DIR       = DATA_ROOT / "L4_heatwave"       # one subdir per baseline
@@ -53,9 +52,9 @@ TASMAX_CACHE_DIR = Path(__file__).parent / ".tasmax_cache"
 TIME_DIM = "valid_time"
 LAT_DIM  = "latitude"
 LON_DIM  = "longitude"
-STEPS_PER_DAY = 4  # 00/06/12/18 UTC
+STEPS_PER_DAY = 24  # all hours (daily24.py)
 
-# Accumulated fields are 6-hourly snapshots of ERA5's 1-HOUR accumulation
+# Accumulated fields hold ERA5's 1-HOUR accumulation
 # (value = amount over the hour ending at valid_time). Verified physically.
 ACCUM_VARS = ("tp", "ssrd", "strd")
 INSTANT_VARS = ("t2m", "d2m", "u10", "v10", "sp")
@@ -158,10 +157,6 @@ TILE_LAT = 180
 TILE_LON = 360
 ZARR_COMPRESSOR = "zstd"
 ZARR_CLEVEL = 5
-
-
-def era5_file(year: int, month: int) -> Path:
-    return ERA5_DIR / ERA5_PATTERN.format(year=year, month=month)
 
 
 def daily_year_zarr(year: int) -> Path:
